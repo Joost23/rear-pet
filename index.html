@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rear screen pet</title>
+<meta name="claude:search" content="A playable pixel-art virtual pet for the back display of a Xiaomi Pro phone, with a designer to pick the animal, colour, room, names and love notes. Hatch it, care for it, collect ten eggs and thirty grown-ups, play two mini games, then copy a gift code for the Android app. From its own web address it also sends letters, eggs and updates. Similar to a 90s pocket pet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="font.css"><style>
+:root{color-scheme:light;--bg:#ffc2cf;--ink:#3b2540;--red:#d6304f;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;overflow-x:clip}
+h1,h2{font-family:Px,monospace;font-weight:600;line-height:1.05;margin:0}h1{font-size:clamp(32px,8vw,48px)}h2{font-size:26px;margin-bottom:12px}
+p{margin:0 0 12px;max-width:62ch}button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{padding:24px 16px 0;background:#f2708a;overflow:hidden}.top>div{max-width:760px;margin:auto}
+.phone{margin-top:20px;background:#fdf4f5;border:3px solid var(--ink);border-bottom:0;border-radius:52px 52px 0 0;padding:16px 16px 28px}
+.screen{border-radius:9.5%/15.6%;background:#000;padding:1.2%;aspect-ratio:976/606}
+iframe{display:block;width:100%;height:100%;border:0;border-radius:9%/15%;background:#000}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:3px solid var(--ink);background:#fff;border-radius:14px;min-height:48px;padding:8px 16px;font-weight:600;cursor:pointer;flex:1 1 130px}.btn.go{background:var(--red);color:#fff}
+.btn:active{transform:translateY(2px)}
+main{max-width:760px;margin:auto;padding:28px 16px 56px;display:grid;gap:36px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}@media(min-width:620px){.pick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.pick button,.foods button{border:3px solid transparent;background:#ffe3e9;border-radius:16px;padding:6px;cursor:pointer;min-height:48px;font-size:15px}
+.pick canvas{display:block;width:100%;image-rendering:pixelated}.foods canvas{display:block;width:40px;height:40px;margin:auto;image-rendering:pixelated}
+[aria-pressed=true]{border-color:var(--ink)!important;background:#fff!important}
+.sw,.foods{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.sw button{width:48px;height:48px;border-radius:14px;border:3px solid transparent;cursor:pointer;background:var(--c) border-box!important}
+.foods button{width:60px}label,.lb{display:block;font-weight:600;margin-bottom:6px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+input,textarea,select{width:100%;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:10px 12px;min-height:48px;font-size:16px}textarea{min-height:190px;resize:vertical}
+.hid textarea{filter:blur(7px);pointer-events:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}.steps li{display:flex;gap:12px;align-items:center;background:#ffe3e9;border-radius:16px;padding:12px}.steps li>span{flex:1}.steps .btn{flex:none}.steps small{display:block}.kinds{display:flex;gap:10px;margin-bottom:14px}.kinds button{flex:1;border:3px solid transparent;background:#ffe3e9;border-radius:14px;min-height:48px;cursor:pointer;font-weight:600}.done{background:#d5f2dc!important}
+</style>
+<div class="top"><div><h1 id="title">A pet for the back of her phone</h1>
+<div class="phone"><div class="screen"><iframe id="fr" src="rear.html?try=1" title="Live rear screen"></iframe></div>
+<div class="acts"><button class="btn" id="egg">Start from the egg</button><button class="btn" id="grow">Grow up</button></div></div></div></div>
+<main>
+<section id="sender" hidden><h2>Send her something</h2>
+<div id="conn"><p>Notes travel through your own GitHub repository, locked with a key that only this page and her phone have.</p><div class="f"><div><label for="repo">Repository</label><input id="repo" placeholder="yourname/rear-pet" autocomplete="off" spellcheck="false"></div><div><label for="token">GitHub token, stays in this browser</label><input id="token" type="password" autocomplete="off"></div></div><div class="acts"><button class="btn go" id="connect">Connect</button></div></div>
+<div id="compose" hidden><div class="kinds" id="kinds"></div>
+<div id="kNote"><label for="msg">Letter</label><textarea id="msg" maxlength="220" style="min-height:110px"></textarea></div>
+<div id="kEgg" hidden><label for="eggSel">Egg</label><select id="eggSel"></select></div><div id="kCoins" hidden><label for="coinN">Coins</label><input id="coinN" type="number" min="1" max="999" value="50" inputmode="numeric"></div>
+<div style="margin-top:14px"><label for="at">Deliver at, leave empty for now</label><input id="at" type="datetime-local"></div>
+<div class="acts"><button class="btn go" id="sendIt">Send</button><button class="btn" id="tryIt">Try in preview</button></div></div>
+<p id="ss" role="status" style="margin-top:12px"></p><ul class="steps" id="sent"></ul></section>
+<section id="publish" hidden><h2>Send an update</h2><p>Pick <b>update.json</b>, and <b>RearPet.apk</b> too if there is one. Her pet finds a parcel with an Install button.</p><label for="files">Update files</label><input id="files" type="file" multiple accept=".json,.apk"><div class="acts"><button class="btn go" id="pub">Publish update</button></div><p id="ps" role="status" style="margin-top:12px"></p></section>
+<section id="upd" hidden><h2>Updates</h2><p id="us" role="status"></p><div class="acts"><button class="btn go" id="inst" hidden>Install update</button><button class="btn" id="chk">Check for updates</button></div></section>
+<section id="phoneSetup" hidden><h2>Put it on the back</h2><ul class="steps" id="steps"></ul>
+<div class="acts"><button class="btn go" id="show">Show on back</button><button class="btn" id="here">Open on this screen</button></div><p id="st" role="status" style="margin-top:12px"></p></section>
+<section><h2>Her first egg</h2><div class="pick" id="species"></div><div class="lb">Colour</div><div class="sw" id="coat"></div><div class="lb">Room</div><div class="sw" id="room"></div><div class="lb">Favourite snack</div><div class="foods" id="fav"></div></section>
+<section><h2>You two</h2><div class="f"><div><label for="petName">Pet's name</label><input id="petName" maxlength="14"></div><div><label for="her">What it calls her</label><input id="her" maxlength="14"></div><div><label for="from">Notes are signed by</label><input id="from" maxlength="16"></div><div><label for="since">Together since</label><input id="since" type="date"></div></div></section>
+<section id="notesBox"><h2>Notes it delivers</h2><p>One note per line. The first line comes 15 seconds after the first egg hatches, the rest in random order. Letters you send later always come first.</p><textarea id="notes" aria-label="Notes, one per line" maxlength="20000"></textarea>
+<div class="acts"><button class="btn" id="peek" hidden>Show notes</button></div><div style="margin-top:14px"><label for="every">New note</label><select id="every"><option value="3">Every 3 hours</option><option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Once a day</option><option value="72">Every 3 days</option></select></div></section>
+<section><h2>Gift code</h2><p id="codeHelp">The code holds all of the above. Paste it into the app on her phone, and she won't see you typing the notes.</p><label for="code">Code</label><input id="code" autocomplete="off" spellcheck="false"><div class="acts"><button class="btn go" id="copy">Copy my code</button><button class="btn" id="use">Use this code</button></div><p id="cs" role="status" style="margin-top:12px"></p></section>
+<section id="wipe" hidden><h2>Start over</h2><p>Resets the pet to an egg. Names and notes stay. Do this just before you hand the phone over.</p><button class="btn" id="reset">Reset to an egg</button></section>
+</main>
+<script src="pet.js"></script><script>
+{
+const $=i=>document.getElementById(i),N=window.Native;let raw='';try{raw=N?N.get('config'):localStorage.getItem('rearpet')}catch(e){}
+let c=readConfig(raw);const fr=$('fr');
+const send=m=>fr.contentWindow&&fr.contentWindow.postMessage(m,'*');addEventListener('message',e=>{if(e.data==='ready')send({config:c})});fr.onload=()=>send({config:c});
+let tm;const save=()=>{send({config:c});clearTimeout(tm);tm=setTimeout(()=>{const s=JSON.stringify(c);try{N?N.set('config',s):localStorage.setItem('rearpet',s)}catch(e){}},200)};
+const btns=(id,keys,mk)=>{$(id).textContent='';for(const k of keys){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',c[id]===k);mk(b,k);b.onclick=()=>{c[id]=k;draw();save()};$(id).append(b)}};
+function draw(){
+ btns('species',STARTERS,(b,k)=>{const v=document.createElement('canvas');v.width=44;v.height=46;v.getContext('2d').drawImage(petSprite({species:k,coat:c.coat,face:c.species===k?'happy':'idle',step:0,hat:'none',baby:false,dirty:false}),-2,0);b.append(v,SPECIES[k])});
+ btns('coat',Object.keys(COATS),(b,k)=>b.style.setProperty('--c',COATS[k][0]));btns('room',Object.keys(ROOMS),(b,k)=>b.style.setProperty('--c',`linear-gradient(${ROOMS[k][0]} 60%,${ROOMS[k][2]} 60%)`));
+ btns('fav',FOODS,(b,k)=>{const v=document.createElement('canvas');v.width=v.height=10;art(v.getContext('2d'),k,0,0);b.append(v)})}
+function fill(){draw();for(const k of['petName','her','from','since'])$(k).value=c[k];$('notes').value=c.notes.join('\n');$('every').value=[3,6,12,24,72].includes(c.every)?c.every:6}
+fill();
+for(const k of['petName','her','from','since'])$(k).oninput=()=>{c[k]=$(k).value.trim();save()};
+$('notes').oninput=()=>{c.notes=$('notes').value.split('\n').map(x=>x.trim()).filter(Boolean);save()};$('every').onchange=()=>{c.every=+$('every').value;save()};
+$('egg').onclick=()=>send({egg:1});$('grow').onclick=()=>send({grow:1});
+$('copy').onclick=async()=>{const e=$('code');if(c.link){c.link.t0=Date.now();save()}e.value='PET1.'+btoa(unescape(encodeURIComponent(JSON.stringify(c))));e.focus();e.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}if(!ok)try{await navigator.clipboard.writeText(e.value);ok=true}catch(x){}$('cs').textContent=ok?'Copied. Paste it in the app on her phone.'+(c.link?' It also links her phone to this page.':canSend?' Connect GitHub first if you want to send notes later.':''):'Selected above. Press and hold to copy it.'};
+$('use').onclick=()=>{try{const t=$('code').value.trim();if(!t.startsWith('PET1.'))throw 0;const j=decodeURIComponent(escape(atob(t.slice(5).replace(/\s/g,''))));JSON.parse(j);c=readConfig(j);fill();save();if(window.relink)relink();if(N)setTimeout(()=>N.check(),600);$('code').value='';$('cs').textContent='Loaded. '+c.petName+' is ready, with '+c.notes.length+' notes.'}catch(e){$('cs').textContent="That code doesn't work. Copy the whole thing, starting with PET1."}};
+const canSend=!N&&(/\.github\.io$|^localhost$|^127\./.test(location.hostname)||location.protocol==='file:');
+if(canSend){$('sender').hidden=false;const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('rearpet_'+k)||'';localStorage.setItem('rearpet_'+k,v)}catch(e){return ''}};
+ const m=/^([\w-]+)\.github\.io$/.exec(location.hostname),guess=m?m[1]+'/'+(location.pathname.split('/')[1]||m[1]+'.github.io'):'';let repo=ls('repo')||guess,token=ls('token'),kind='note',busy=0;$('repo').value=repo;
+ const b64=u=>{let s='';u=new Uint8Array(u);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},un64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),x=>x.charCodeAt(0));
+ const gh=async(path,o={})=>{const r=await fetch('https://api.github.com/repos/'+repo+path,{cache:'no-store',...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token}});if(r.status===404&&!o.method)return null;if(!r.ok){const e=new Error({401:'GitHub does not accept this token',403:'This token may not write here. It needs Contents: Read and write',404:'Repository not found, or the token has no access to it',409:'retry',422:'retry'}[r.status]||'GitHub error '+r.status);throw e}return r.json()};
+ const write=async(name,make,msg)=>{for(let i=0;;i++){const f=await gh('/contents/'+name);try{return await gh('/contents/'+name,{method:'PUT',body:JSON.stringify({message:msg,content:await make(f),...(f?{sha:f.sha}:{})})})}catch(e){if(e.message!=='retry'||i>2)throw e.message==='retry'?new Error('GitHub is busy, try again'):e;await new Promise(r=>setTimeout(r,600))}}};
+ const key=()=>crypto.subtle.importKey('raw',un64(c.link.key),'AES-GCM',false,['encrypt','decrypt']);
+ const seal=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),id=o.id;return{id,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(id)},await key(),new TextEncoder().encode(JSON.stringify(o))))}};
+ const open=async x=>{try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(x.iv),additionalData:new TextEncoder().encode(x.id)},await key(),un64(x.ct))))}catch(e){return null}};
+ const parse=f=>{if(!f||!f.content)return[];const j=JSON.parse(new TextDecoder().decode(un64(f.content)));return Array.isArray(j.box)?j.box:[]},pack=box=>b64(new TextEncoder().encode(JSON.stringify({v:1,box:box.slice(-50)},null,1)));
+ const say=t=>$('ss').textContent=t,run=async(f,out=say)=>{if(busy)return;busy=1;try{await f()}catch(e){out(e.message==='Failed to fetch'?'No connection to GitHub':e.message)}busy=0};
+ const list=async box=>{const u=$('sent');u.textContent='';for(const x of box.slice(-8).reverse()){const o=await open(x);if(!o)continue;const l=document.createElement('li'),a=document.createElement('span');a.textContent=o.k==='note'?o.text:o.k==='egg'?SPECIES[o.sp]+' egg':o.n+' coins';const s=document.createElement('small');s.textContent=o.at?'For '+new Date(o.at).toLocaleString():'Sent '+new Date(o.t).toLocaleString();a.append(s);const b=document.createElement('button');b.className='btn';b.textContent='Take back';b.onclick=()=>run(async()=>{let left;await write('mail.json',f=>{left=parse(f).filter(y=>y.id!==x.id);return pack(left)},'mail');await list(left);say('Taken back, unless her phone already has it.')});l.append(a,b);u.append(l)}};
+ const ready=async()=>{const r=await gh('');if(!r)throw new Error('Repository not found, or the token has no access to it');if(r.permissions&&!r.permissions.push)throw new Error('This token may not write here. It needs Contents: Read and write');if(r.private)throw new Error('Make the repository public. Her phone reads it without a password, and the letters are encrypted.');
+  if(!c.link||c.link.repo!==repo){c.link={repo,key:c.link?c.link.key:b64(crypto.getRandomValues(new Uint8Array(32))),t0:Date.now()};save()}$('conn').hidden=true;$('compose').hidden=$('publish').hidden=false;say('Connected to '+repo+'.');await list(parse(await gh('/contents/mail.json')))};
+ $('connect').onclick=()=>run(async()=>{repo=$('repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');token=$('token').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token)throw new Error('Fill in both boxes. The repository looks like yourname/rear-pet');say('Connecting...');await ready();ls('repo',repo);ls('token',token);$('token').value=''});
+ const kinds=()=>{$('kinds').textContent='';for(const[k,t]of[['note','Letter'],['egg','Egg'],['coins','Coins']]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k===kind);b.onclick=()=>{kind=k;kinds()};$('kinds').append(b)}$('kNote').hidden=kind!=='note';$('kEgg').hidden=kind!=='egg';$('kCoins').hidden=kind!=='coins'};kinds();
+ for(const k of Object.keys(SPECIES).reverse()){const o=document.createElement('option');o.value=k;o.textContent=SPECIES[k]+(k==='dragon'?' (secret, only from you)':'');$('eggSel').append(o)}
+ const item=()=>{const o={id:b64(crypto.getRandomValues(new Uint8Array(9))).replace(/[+/]/g,'x'),t:Date.now(),k:kind,from:c.from};if(kind==='note'){o.text=$('msg').value.trim();if(!o.text)throw new Error('Write something first')}if(kind==='egg')o.sp=$('eggSel').value;if(kind==='coins')o.n=Math.max(1,Math.min(999,+$('coinN').value||50));const at=$('at').value&&new Date($('at').value).getTime();if(at>Date.now())o.at=at;return o};
+ $('tryIt').onclick=()=>{try{send({mail:item()});say('Tap it in the preview.');fr.scrollIntoView({block:'center'})}catch(e){say(e.message)}};
+ $('sendIt').onclick=()=>run(async()=>{const o=item();say('Sending...');let box;await write('mail.json',async f=>{box=[...parse(f),await seal(o)];return pack(box)},'mail');$('msg').value=$('at').value='';say(o.at?'Planned.':'Sent. Her phone usually picks it up within 20 minutes.');await list(box)});
+ $('pub').onclick=()=>run(async()=>{const fs=[...$('files').files],P=t=>$('ps').textContent=t,u=fs.find(f=>/^update.*\.json$/.test(f.name)),a=fs.find(f=>/^RearPet.*\.apk$/.test(f.name));if(!u)throw new Error('Pick update.json');const j=JSON.parse(await u.text());if(!j.payload||!j.sig)throw new Error('That is not an update file');const up=async(n,f)=>{P('Uploading '+n+'...');const d=b64(await f.arrayBuffer());await write(n,()=>d,'update')};if(a)await up('RearPet.apk',a);await up('update.json',u);P('Published. Her phone finds it within the hour, or straight away with Check for updates.')},t=>$('ps').textContent=t);
+ if(token&&repo)run(ready);window.relink=()=>{if(c.link&&!token){$('repo').value=c.link.repo}}}
+if(N){$('upd').hidden=false;$('chk').onclick=()=>{$('us').textContent='Checking...';N.check()};$('inst').onclick=()=>{$('us').textContent='Installing...';N.install()};$('title').textContent='Rear screen pet';$('phoneSetup').hidden=$('wipe').hidden=$('peek').hidden=false;$('notesBox').classList.add('hid');
+ $('peek').onclick=()=>{const h=$('notesBox').classList.toggle('hid');$('peek').textContent=h?'Show notes':'Hide notes'};
+ const st=window.refresh=()=>{const s=JSON.parse(N.status());$('us').textContent='Version '+s.build+'. '+(s.linked?(s.news?'Update ready: '+s.news:s.hub||'Up to date.'):'Paste the gift code first to get letters and updates.');$('inst').hidden=!s.news;$('steps').textContent='';for(const[k,t,d,ok]of[['overlay','Display over other apps','Lets the pet come back when the back screen wakes',s.overlay],['battery','No battery restrictions','Stops HyperOS closing it',s.battery],['autostart','Autostart','Brings it back after a restart. HyperOS never confirms this one',false]]){const l=document.createElement('li');if(ok)l.className='done';const a=document.createElement('span');a.append(t+(ok?' (done)':''));const m=document.createElement('small');m.textContent=d;a.append(m);l.append(a);if(!ok){const b=document.createElement('button');b.className='btn';b.textContent='Open';b.onclick=()=>N.open(k);l.append(b)}$('steps').append(l)}
+  $('show').textContent=s.on?'Remove from back':'Show on back';$('show').onclick=()=>{N.show(!s.on);setTimeout(st,700)};$('st').textContent=s.rear?(s.on?'The pet is on. Turn the phone over.':'Rear screen found.')+(s.error?' Last problem: '+s.error:''):"No rear screen found on this phone. You can still open the pet on this screen."};st();
+ $('here').onclick=()=>N.here();let armed=0;$('reset').onclick=()=>{if(!armed){armed=1;$('reset').textContent='Tap again to reset';setTimeout(()=>{armed=0;$('reset').textContent='Reset to an egg'},4000);return}N.reset();$('reset').textContent='Reset. The egg is waiting';armed=0}}
+}
+</script></body></html>

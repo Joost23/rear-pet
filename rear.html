@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rear pet</title><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="font.css"><style>
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Px,monospace;color:#3b2540}
+canvas{image-rendering:pixelated;display:block}
+#c{position:absolute;left:0;top:0}
+.row{position:absolute;display:flex;gap:calc(var(--u)*1.5);right:calc(var(--u)*5);left:calc(var(--l)*var(--u));bottom:calc(var(--u)*3);height:calc(var(--u)*18)}
+button{all:unset;flex:1;display:grid;place-items:center;border-radius:calc(var(--u)*4);background:#fff6e6;box-shadow:0 0 0 var(--u) #3b2540;position:relative;overflow:hidden;font-size:calc(var(--u)*7);text-align:center}
+button i{position:absolute;left:0;right:0;bottom:0;background:#b5e3c4}button.low i{background:#ff8f8f}
+button canvas,button b{position:relative;font-weight:600}button canvas{width:calc(var(--u)*11);height:calc(var(--u)*11)}
+button:active{transform:translateY(calc(var(--u)*1))}button.on{box-shadow:0 0 0 calc(var(--u)*1.6) #f0506a}
+#say{z-index:3;position:absolute;left:calc(var(--l)*var(--u));right:calc(var(--u)*5);top:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*7);line-height:1.1;pointer-events:none;opacity:0;transition:opacity .25s}
+#say span{display:inline-block;background:#fff;box-shadow:0 0 0 var(--u) #3b2540;border-radius:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*4)}
+#note,#menu{position:absolute;left:calc(var(--l)*var(--u));right:calc(var(--u)*6);top:calc(var(--u)*4);bottom:calc(var(--u)*4);background:#fffaf0;box-shadow:0 0 0 var(--u) #3b2540,0 calc(var(--u)*2) 0 var(--u) #3b254055;border-radius:calc(var(--u)*4);overflow:hidden}
+#note{padding:calc(var(--u)*5);display:none;flex-direction:column;justify-content:center;text-align:center;font-size:calc(var(--u)*8);line-height:1.2;overflow-wrap:anywhere}
+p{margin:0}#note small{color:#d9486a;font-size:calc(var(--u)*6.2);margin-top:calc(var(--u)*3)}
+#note .foot{margin-top:calc(var(--u)*5);height:calc(var(--u)*17);flex:none}
+#menu{padding:calc(var(--u)*3);display:flex;flex-direction:column;gap:calc(var(--u)*3)}
+.tabs{display:flex;gap:calc(var(--u)*2);height:calc(var(--u)*16);flex:none}.cards{display:flex;gap:calc(var(--u)*2.5);flex:1;min-height:0}
+#menu button{border-radius:calc(var(--u)*3)}#menu .cards button{background:#ffe9ee;grid-template-rows:1fr auto;padding-bottom:calc(var(--u)*2)}#menu .cards canvas{width:calc(var(--u)*30);height:calc(var(--u)*30)}#menu .cards b{font-size:calc(var(--u)*6)}
+.foot{display:flex;gap:calc(var(--u)*2);height:calc(var(--u)*15);flex:none;align-items:stretch}.foot span{flex:4;display:grid;place-items:center;text-align:center;font-size:calc(var(--u)*5.4);line-height:1.05}
+.one{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(var(--u)*6.4);line-height:1.15;overflow-wrap:anywhere;overflow-y:auto;touch-action:pan-y}.one small{font-size:calc(var(--u)*5.6);color:#8a4258;margin-top:calc(var(--u)*1.5);white-space:pre-wrap}
+.lens{position:absolute;border-radius:50%;background:radial-gradient(circle at 42% 38%,#2b3550 0 12%,#0b0d16 30%,#05060a 62%,#1b1c22 64% 72%,#050507 74%);pointer-events:none}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c"></canvas><div id="say"><span></span></div><div class="row" id="bar"></div><div class="row" id="tray" hidden></div><div id="menu" hidden></div><div id="note"></div>
+<script src="pet.js"></script><script src="game.js"></script></body></html>
