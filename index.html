@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Rear screen pet</title>
-<meta name="claude:search" content="A playable pixel-art virtual pet for the back display of a Xiaomi Pro phone, with a designer to pick the animal, colour, room, names and love notes. Hatch it, care for it, collect ten eggs and thirty grown-ups, play two mini games, then copy a gift code for the Android app. From its own web address it also sends letters, eggs and updates. Similar to a 90s pocket pet.">
+<meta name="claude:search" content="A playable pixel-art virtual pet for the back display of a Xiaomi Pro phone, with a designer to pick the animal, colour, room, names and love notes. Hatch it, care for it, collect eleven eggs and thirty-three grown-ups, play two mini games, then copy a gift code for the Android app. From its own web address it also sends letters, eggs and updates. Similar to a 90s pocket pet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="font.css"><style>
 :root{color-scheme:light;--bg:#ffc2cf;--ink:#3b2540;--red:#d6304f;--card:#fff}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;font-variant-ligatures:none;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;overflow-x:clip}
 h1,h2{font-family:Px,monospace;font-weight:600;line-height:1.05;margin:0}h1{font-size:clamp(32px,8vw,48px)}h2{font-size:26px;margin-bottom:12px}
 p{margin:0 0 12px;max-width:62ch}button,input,textarea,select{font:inherit;color:inherit}
@@ -47,7 +47,7 @@ input,textarea,select{width:100%;border:3px solid var(--ink);border-radius:12px;
 <section id="upd" hidden><h2>Updates</h2><p id="us" role="status"></p><div class="acts"><button class="btn go" id="inst" hidden>Install update</button><button class="btn" id="chk">Check for updates</button></div></section>
 <section id="phoneSetup" hidden><h2>Put it on the back</h2><ul class="steps" id="steps"></ul>
 <div class="acts"><button class="btn go" id="show">Show on back</button><button class="btn" id="here">Open on this screen</button></div><p id="st" role="status" style="margin-top:12px"></p></section>
-<section><h2>Her first egg</h2><div class="pick" id="species"></div><div class="lb">Colour</div><div class="sw" id="coat"></div><div class="lb">Room</div><div class="sw" id="room"></div><div class="lb">Favourite snack</div><div class="foods" id="fav"></div></section>
+<section><h2>Her first egg</h2><div class="pick" id="species"></div><div class="lb" id="coatL">Colour</div><div class="sw" id="coat"></div><div class="lb">Room</div><div class="sw" id="room"></div><div class="lb">Favourite snack</div><div class="foods" id="fav"></div></section>
 <section><h2>You two</h2><div class="f"><div><label for="petName">Pet's name</label><input id="petName" maxlength="14"></div><div><label for="her">What it calls her</label><input id="her" maxlength="14"></div><div><label for="from">Notes are signed by</label><input id="from" maxlength="16"></div><div><label for="since">Together since</label><input id="since" type="date"></div></div></section>
 <section id="notesBox"><h2>Notes it delivers</h2><p>One note per line. The first line comes 15 seconds after the first egg hatches, the rest in random order. Letters you send later always come first.</p><textarea id="notes" aria-label="Notes, one per line" maxlength="20000"></textarea>
 <div class="acts"><button class="btn" id="peek" hidden>Show notes</button></div><div style="margin-top:14px"><label for="every">New note</label><select id="every"><option value="3">Every 3 hours</option><option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Once a day</option><option value="72">Every 3 days</option></select></div></section>
@@ -62,6 +62,7 @@ const send=m=>fr.contentWindow&&fr.contentWindow.postMessage(m,'*');addEventList
 let tm;const save=()=>{send({config:c});clearTimeout(tm);tm=setTimeout(()=>{const s=JSON.stringify(c);try{N?N.set('config',s):localStorage.setItem('rearpet',s)}catch(e){}},200)};
 const btns=(id,keys,mk)=>{$(id).textContent='';for(const k of keys){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',c[id]===k);mk(b,k);b.onclick=()=>{c[id]=k;draw();save()};$(id).append(b)}};
 function draw(){
+ $('coat').hidden=!!OWN[c.species];$('coatL').textContent=OWN[c.species]?'Colour: this one has its own':'Colour';
  btns('species',STARTERS,(b,k)=>{const v=document.createElement('canvas');v.width=44;v.height=46;v.getContext('2d').drawImage(petSprite({species:k,coat:c.coat,face:c.species===k?'happy':'idle',step:0,hat:'none',baby:false,dirty:false}),-2,0);b.append(v,SPECIES[k])});
  btns('coat',Object.keys(COATS),(b,k)=>b.style.setProperty('--c',COATS[k][0]));btns('room',Object.keys(ROOMS),(b,k)=>b.style.setProperty('--c',`linear-gradient(${ROOMS[k][0]} 60%,${ROOMS[k][2]} 60%)`));
  btns('fav',FOODS,(b,k)=>{const v=document.createElement('canvas');v.width=v.height=10;art(v.getContext('2d'),k,0,0);b.append(v)})}
