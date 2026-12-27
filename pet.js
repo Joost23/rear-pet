@@ -6,7 +6,7 @@ const GOALS=[{k:'streakBest',n:3,t:'Visit 3 days in a row'},{k:'caught',n:60,t:'
 const eggGoal=(sp,starter)=>sp==='dragon'?null:GOALS[STARTERS.filter(k=>k!==starter).indexOf(sp)];
 const FORMS={sparkle:'Sparkle',sunny:'Sunny',rascal:'Rascal'};
 const NAMES=['Pip','Noodle','Biscuit','Bean','Olive','Pepper','Waffle','Tofu','Poppy','Fudge','Kiwi','Miso','Pudding','Clover','Nori','Peanut','Ziggy','Mango','Dumpling','Button'];
-const PRICE={bow:15,flower:15,beanie:30,party:30,scarf:40,crown:80,halo:100,room:60};
+const PRICE={bow:15,flower:15,beanie:30,party:30,scarf:40,crown:80,halo:100,room:60,berry:90,frog:90,bee:110,shark:140};
 // main, shade, belly, outline, accent
 const COATS={cream:['#fff0d2','#f0cfa0','#fffaf0','#5b3a3a','#f7a8a0'],peach:['#ffbe8f','#ee9468','#ffe6cc','#5c2f33','#ff8f8f'],
 rose:['#ffb3c7','#ee87a6','#ffe3ea','#5e2a48','#ff7d9d'],mint:['#a9e8bf','#70c79a','#e4fbe6','#24504a','#ff9fa0'],
@@ -41,8 +41,8 @@ parcel:['BBBBBrrBBBBB','BbbbbrrbbbbB','rrrrrrrrrrrr','BbbbbrrbbbbB','Bbbbbrrbbbb
 gift:['..rr....rr..','...rr..rr...','.LLLLrrLLLL.','.LLLLrrLLLL.','..lllrrlll..','..lllrrlll..','..lllrrlll..','..LLLrrLLL..'],
 letter:['PPPPPPPPPPPPPP','PwPppppppppPwP','PwwPppppppPwwP','PwwwPprrpPwwwP','PwwwwrrrrwwwwP','PwwwwwrrwwwwwP','PwwwwwwwwwwwwP','PwwwwwwwwwwwwP','PPPPPPPPPPPPPP']};
 const FOODS=['strawberry','sushi','cookie','pizza','boba','dumpling'];
-const HATS=['none','bow','flower','beanie','party','crown','scarf','halo'];
-const HATNAME={none:'Nothing',bow:'Bow',flower:'Flower',beanie:'Beanie',party:'Party hat',crown:'Crown',scarf:'Scarf',halo:'Halo'};
+const HATS=['none','bow','flower','beanie','party','crown','scarf','halo','berry','frog','bee','shark'];
+const HATNAME={none:'Nothing',bow:'Bow',flower:'Flower',beanie:'Beanie',party:'Party hat',crown:'Crown',scarf:'Scarf',halo:'Halo',berry:'Berry suit',frog:'Frog suit',bee:'Bee suit',shark:'Shark suit'};
 const DEFAULTS={petName:'Mochi',species:'midnight',coat:'cream',room:'peach',fav:'strawberry',her:'',from:'',since:'',every:6,
 notes:['You make ordinary days feel like a holiday.','Drink some water, pretty lady.','Reminder: somebody is thinking about you right now.']};
 function art(g,name,x,y){const a=ART[name];for(let j=0;j<a.length;j++)for(let i=0;i<a[j].length;i++){const c=PAL[a[j][i]];if(c){g.fillStyle=c;g.fillRect(x+i|0,y+j|0,1,1)}}}

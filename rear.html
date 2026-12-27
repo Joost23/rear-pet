@@ -23,7 +23,27 @@ p{margin:0}#note small{color:#d9486a;font-size:calc(var(--u)*6.2);margin-top:cal
 .foot{display:flex;gap:calc(var(--u)*2);height:calc(var(--u)*15);flex:none;align-items:stretch}.foot span{flex:4;display:grid;place-items:center;text-align:center;font-size:calc(var(--u)*5.4);line-height:1.05}
 .one{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(var(--u)*6.4);line-height:1.15;overflow-wrap:anywhere;overflow-y:auto;touch-action:pan-y}.one small{font-size:calc(var(--u)*5.6);color:#8a4258;margin-top:calc(var(--u)*1.5);white-space:pre-wrap}
 .lens{position:absolute;border-radius:50%;background:radial-gradient(circle at 42% 38%,#2b3550 0 12%,#0b0d16 30%,#05060a 62%,#1b1c22 64% 72%,#050507 74%);pointer-events:none}
+/* Upright, on the front screen */
+.up #top{position:absolute;left:calc(var(--f)*6);right:calc(var(--f)*6);top:calc(var(--f)*17);height:calc(var(--f)*15);display:flex;gap:calc(var(--f)*4);font-size:calc(var(--f)*11)}
+.up button{background:none;box-shadow:none;border-radius:0;overflow:visible;isolation:isolate;font-size:calc(var(--f)*10)}
+.up button::before,.up .line::before{content:'';position:absolute;inset:0 0 calc(var(--f)*-2);border:calc(var(--f)*5) solid transparent;border-bottom-width:calc(var(--f)*7);border-image:var(--pill) 5 5 7 fill/calc(var(--f)*5) calc(var(--f)*5) calc(var(--f)*7);image-rendering:pixelated;z-index:-1}
+.up button.on{box-shadow:none}.up button.on::before{border-image-source:var(--pillon)}
+.up #top button{flex:none;display:flex;align-items:center;gap:calc(var(--f)*4);padding:0 calc(var(--f)*5);height:100%}.up #top .cog{padding:0 calc(var(--f)*3)}.up #top .name{padding-right:calc(var(--f)*8)}.up #top .coin{margin-left:auto}.up #top b{font-weight:400;line-height:1}
+.up .row{left:calc(var(--f)*6);right:calc(var(--f)*6);bottom:calc(var(--f)*7);height:calc(var(--f)*22);gap:calc(var(--f)*3)}
+.up .row button i{left:calc(var(--f)*1);right:calc(var(--f)*1);bottom:calc(var(--f)*1);max-height:calc(100% - var(--f)*2);clip-path:polygon(calc(var(--f)*2) 0,calc(100% - var(--f)*2) 0,100% calc(var(--f)*2),100% calc(100% - var(--f)*2),calc(100% - var(--f)*2) 100%,calc(var(--f)*2) 100%,0 calc(100% - var(--f)*2),0 calc(var(--f)*2))}
+.up #say{left:calc(var(--f)*8);right:calc(var(--f)*8);top:auto;bottom:calc(var(--f)*116);font-size:calc(var(--f)*9)}.up #say span{box-shadow:none;background:none;position:relative;isolation:isolate;padding:calc(var(--f)*5) calc(var(--f)*7)}
+.up #say span::before,.up #menu::before,.up #note::before{content:'';position:absolute;inset:0;border:calc(var(--f)*5) solid transparent;border-image:var(--panel) 5 5 7 fill/calc(var(--f)*5) calc(var(--f)*5) calc(var(--f)*7);image-rendering:pixelated;z-index:-1}
+.up #menu,.up #note{background:none;box-shadow:none;border-radius:0;overflow:visible;isolation:isolate;left:calc(var(--f)*5);right:calc(var(--f)*5);z-index:2}
+.up #menu{top:calc(var(--f)*17);bottom:auto;padding:calc(var(--f)*7) calc(var(--f)*6) calc(var(--f)*9);gap:calc(var(--f)*6)}
+.up #note{top:auto;bottom:calc(var(--f)*112);min-height:calc(var(--f)*70);padding:calc(var(--f)*10);font-size:calc(var(--f)*11)}.up #note small{font-size:calc(var(--f)*9)}.up #note .foot{height:calc(var(--f)*18)}
+.up .tabs{height:calc(var(--f)*19);gap:calc(var(--f)*3)}.up .tabs canvas{width:calc(var(--f)*10)!important;height:auto!important}.up h2{font:inherit;font-size:calc(var(--f)*13);margin:0;flex:1;align-self:center;padding-left:calc(var(--f)*3)}.up .set .tabs button{flex:none;width:calc(var(--f)*19)}
+.up .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--f)*5) calc(var(--f)*3);flex:none}.up #menu .cards button{background:none;height:calc(var(--f)*52);grid-template-rows:1fr auto;padding-bottom:calc(var(--f)*3)}
+.up #menu .cards canvas{width:calc(var(--f)*32);height:calc(var(--f)*32)}.up #menu .cards b{font-size:calc(var(--f)*8);font-weight:400;line-height:1}
+.up #menu .foot{height:calc(var(--f)*20)}.up .foot span{font-size:calc(var(--f)*9);line-height:1}.up .one{font-size:calc(var(--f)*11);min-height:calc(var(--f)*110);max-height:calc(var(--f)*170)}.up .one small{font-size:calc(var(--f)*9);margin-top:calc(var(--f)*4)}
+.line{position:relative;isolation:isolate;display:flex;align-items:center;gap:calc(var(--f)*4);padding:calc(var(--f)*5) calc(var(--f)*6);font-size:calc(var(--f)*10);line-height:1.05}.line>div{flex:1}.line b{font-weight:400;display:block}.line small{display:block;font-size:calc(var(--f)*8);color:#8a4258;margin-top:calc(var(--f)*2)}.line button{flex:none;min-width:calc(var(--f)*30);height:calc(var(--f)*17);padding:0 calc(var(--f)*2)}
+.photo{font-size:calc(var(--f)*10)!important;padding:calc(var(--f)*3)!important}.photo small{margin-top:calc(var(--f)*11)!important;font-size:calc(var(--f)*8)!important}.up .photo{padding-bottom:calc(var(--f)*9)!important}
+.ver{text-align:center;font-size:calc(var(--f)*8);color:#8a4258;padding:calc(var(--f)*4) 0}
 [hidden]{display:none!important}
 </style></head><body>
 <canvas id="c"></canvas><div id="say"><span></span></div><div class="row" id="bar"></div><div class="row" id="tray" hidden></div><div id="menu" hidden></div><div id="note"></div>
-<script src="pet.js"></script><script src="game.js"></script></body></html>
+<script src="pet.js"></script><script src="cat.js"></script><script src="game.js"></script></body></html>
