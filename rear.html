@@ -55,7 +55,17 @@ p{margin:0}#note small{color:#d9486a;font-size:calc(var(--u)*6.2);margin-top:cal
 .up #note.item{bottom:calc(var(--f)*70);padding:calc(var(--f)*9);min-height:calc(var(--f)*140);font-size:calc(var(--f)*13)}.up #note.item small{font-size:calc(var(--f)*9)}
 .one .tag{margin:calc(var(--f)*3) 0}
 #menu.likes .cards b{font-size:calc(var(--u)*4.6);line-height:1}.up #menu.likes .cards b{font-size:calc(var(--f)*6)}
+/* mini games: the level on the buttons, the result card */
+button.mg b{display:grid;line-height:1.05}button.mg small{font-size:calc(var(--u)*5);color:#a8586c}
+#note.mg .lv{margin:0;color:#a8586c;font-size:calc(var(--u)*5.6)}#note.mg canvas.paws{width:calc(var(--u)*51);height:calc(var(--u)*18);align-self:center;margin:calc(var(--u)*2) 0;image-rendering:pixelated;flex:none}
 [hidden]{display:none!important}
+/* back screen: the bubble leaves the clock free */
+body:not(.up) #say{left:calc((var(--l) + 41)*var(--u))}
+/* and its buttons get the same stepped corners as the front */
+body:not(.up) .row button{background:none;box-shadow:none;border-radius:0;overflow:visible;isolation:isolate}
+body:not(.up) .row button::before{content:"";position:absolute;inset:0 0 calc(var(--f)*-2);border:calc(var(--f)*5) solid transparent;border-bottom-width:calc(var(--f)*7);border-image:var(--pill) 5 5 7 fill/calc(var(--f)*5) calc(var(--f)*5) calc(var(--f)*7);z-index:-1}
+body:not(.up) .row button.on::before{border-image-source:var(--pillon)}
+body:not(.up) .row button i{left:calc(var(--f)*1);right:calc(var(--f)*1);bottom:calc(var(--f)*1);max-height:calc(100% - var(--f)*2);clip-path:polygon(calc(var(--f)*2) 0,calc(100% - var(--f)*2) 0,100% calc(var(--f)*2),100% calc(100% - var(--f)*2),calc(100% - var(--f)*2) 100%,calc(var(--f)*2) 100%,0 calc(100% - var(--f)*2),0 calc(var(--f)*2))}
 </style></head><body>
 <canvas id="c"></canvas><div id="say"><span></span></div><div class="row" id="bar"></div><div class="row" id="tray" hidden></div><div id="menu" hidden></div><div id="note"></div>
 <script src="pet.js"></script><script src="cat.js"></script><script src="game.js"></script></body></html>

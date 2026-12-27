@@ -65,12 +65,12 @@ const buzz=ms=>{try{if(!TRY&&N)N.buzz(ms)}catch(e){}};
 const mailbox=()=>{try{const a=JSON.parse(get('mail')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 let cfg=readConfig(get('config'));
 const newPet=(sp,coat,name)=>({sp,coat,name,born:0,warm:0,food:70,joy:70,energy:85,clean:90,bond:0,hat:'none',asleep:false,slip:0,low:0,stage:0,form:'',poops:0,poopAt:0,id:uid(),mom:{},fav:{},mess:[],cross:0,care:0});
-const fresh=()=>({v:2,t:now(),act:0,pets:[newPet(cfg.species,cfg.coat,cfg.petName)],eggs:[cfg.species],coins:10,hats:['none'],rooms:[cfg.room],room:'',st:{streakBest:0,caught:0,baths:0,grown:0,read:0,peek:0,wish:0,spark:0},streak:0,day:'',album:{},letters:[],got:mailbox().map(m=>m.id),inbox:[],want:null,nextWant:0,nextNote:0,seen:[],best:0,finds:{},trip:0,tell:'',hi:[],due:'',hrs:[],hrDay:0,find:'',place:'',tut:{},pals:{},duo:{},city:null,wx:null,own:{},put:{}});
+const fresh=()=>({v:2,t:now(),act:0,pets:[newPet(cfg.species,cfg.coat,cfg.petName)],eggs:[cfg.species],coins:10,hats:['none'],rooms:[cfg.room],room:'',st:{streakBest:0,caught:0,baths:0,grown:0,read:0,peek:0,wish:0,spark:0},streak:0,day:'',album:{},letters:[],got:mailbox().map(m=>m.id),inbox:[],want:null,nextWant:0,nextNote:0,seen:[],best:0,finds:{},trip:0,tell:'',hi:[],due:'',hrs:[],hrDay:0,find:'',place:'',tut:{},pals:{},duo:{},city:null,wx:null,own:{},put:{},nest:null});
 // Saves only ever gain fields, so an update can never lose her pets.
 function load(){const f=fresh();f.got=[];let o=0;const raw=get('save'),read=t=>{try{const q=JSON.parse(t);return q&&(q.v===1||Array.isArray(q.pets)&&q.pets.length&&q.pets.every(p=>p&&p.sp))?q:0}catch(e){return 0}};
  if(raw){o=read(raw);if(o){if(!WID&&get('good')!==raw)put('good',raw)}else{put('bad',raw);o=read(get('good'))}}o=o||{};
  if(o.v===1){const p=newPet(cfg.species,cfg.coat,cfg.petName);for(const k of['born','warm','food','joy','energy','clean','bond','hat','asleep'])if(k in o)p[k]=o[k];if(o.grown){p.stage=2;p.form='sunny'}return{...f,t:o.t||now(),pets:[p],hats:['none',o.hat].filter((x,i,a)=>x&&a.indexOf(x)===i),seen:o.seen||[],best:o.best||0,nextNote:o.nextNote||0,tut:p.born?1:{}}}
- const s={...f,...o,st:{...f.st,...o.st}};s.pets=(s.pets||[]).map(p=>({...newPet(p.sp,p.coat,p.name),...p}));if(!s.pets.length)s.pets=f.pets;if(!s.pets[s.act])s.act=0;if(!('tut'in o)&&s.pets.some(p=>p.born))s.tut=1;if(s.pets.length<2)s.place='';return s}
+ const s={...f,...o,st:{...f.st,...o.st}};s.pets=(s.pets||[]).map(p=>({...newPet(p.sp,p.coat,p.name),...p}));if(!s.pets.length)s.pets=f.pets;if(!s.pets[s.act])s.act=0;if(!('tut'in o)&&s.pets.some(p=>p.born))s.tut=1;if(s.pets.length<2&&!s.pets[0].born)s.place='';return s}
 let S=FURN.prep(load());const A=()=>S.pets[S.act];
 if(TRY){Object.assign(A(),{born:now()-2*DAY,stage:1,bond:20,food:55,clean:80});Object.assign(S,{coins:60,nextNote:now()+9e9,nextWant:now()+12000,day:'x'})}
 let dry=false;const save=()=>{if(away||dry)return;S.t=now();put('save',JSON.stringify(S))};
@@ -82,12 +82,12 @@ let hd=false,KX=1,HW,HH,HL,HR,DY=0,act=null,eatD=15,GY=0;const K=v=>Math.round(v
 let wide=[300,149];// the home screen widget's picture, in fine pixels
 function layout(){const d=WID?1:devicePixelRatio||1;W=WID?wide[0]:innerWidth*d;H=WID?wide[1]:innerHeight*d;if(!W||!H)return;const cs=cv.style;UP=!WID&&H>W*1.2;document.body.classList.toggle('up',UP);document.querySelectorAll('.lens').forEach(e=>e.remove());if(UP)return layUp(d,cs);s=WID?149/98:TRY?H/98:Math.max(1,Math.round(H/98));VW=Math.ceil(W/s);VH=Math.ceil(H/s);
  const cut=WID?0:+Q.get('cut')||W*.303;L=Math.ceil(cut/s)+3;R=VW-6;floorY=VH-40;hd=fine();const f=WID?1:TRY?H/149:Math.max(1,Math.round(H/149));KX=hd?s/f:1;HW=Math.ceil(W/f);HH=Math.ceil(H/f);eatD=hd?20:15;
- cv.width=hd?HW:VW;cv.height=hd?HH:VH;cv.style.width=(hd?HW*f:VW*s)/d+'px';cv.style.height=(hd?HH*f:VH*s)/d+'px';HL=Math.ceil(cut/f)+2;HR=HW-3;DY=K(VH-27)-109;reset0();F=f;document.documentElement.style.setProperty('--f',f/d+'px');
+ cv.width=hd?HW:VW;cv.height=hd?HH:VH;cv.style.width=(hd?HW*f:VW*s)/d+'px';cv.style.height=(hd?HH*f:VH*s)/d+'px';HL=Math.ceil(cut/f)+2;HR=HW-3;DY=K(VH-27)-109;reset0();F=f;{const q=document.documentElement.style;q.setProperty('--f',f/d+'px');q.setProperty('--pill',`url(${pill(15,'#fff6e6').toDataURL()})`);q.setProperty('--pillon',`url(${pill(15,'#ffc4cf').toDataURL()})`)}
  document.documentElement.style.setProperty('--u',s/d+'px');document.documentElement.style.setProperty('--l',L);g.imageSmoothingEnabled=false;bgKey='';P.x=P.tx=(L+R)/2;P.y=GY=VH-27;const wx=HW-105;
  SP={fy:84+DY,win:[wx,0],clk:[HL+3,2],shelf:[HL+38,46],tree:[HW-48,DY],pole:[HL,54+DY],rug:[Math.round((HL+HR)/2)-54,97+DY],yarn:[HL+1,100+DY],bowl:[HW-52,97+DY],
   m:{pot:[HL+36,80+DY],yarn:[HL+4,98+DY],bowl:[HW-66,95+DY],curt:[wx,0],pole:[HL,54+DY],wall:[wx+24,62],fluff:[HW-88,86+DY],tp:[Math.round((HL+HR)/2)-52,100+DY]}};
  if(TRY)for(const[x,y,r]of[[145,143,133],[141,444,134]]){const e=document.createElement('div');e.className='lens';const k=innerWidth/976;e.style.cssText=`left:${(x-r)*k}px;top:${(y-r)*k}px;width:${2*r*k}px;height:${2*r*k}px`;document.body.append(e)}}
-function reset0(){act=null;mo=null;fly=null;stopSquish()}
+function reset0(){loose={};jig={};act=null;mo=null;fly=null;stopSquish()}
 function layUp(d,cs){hd=fine();const f=Math.max(1,Math.floor(Math.min(W/132,H/258)));HW=Math.ceil(W/f);HH=Math.ceil(H/f);KX=hd?1.5:1;s=hd?1.5*f:Math.round(1.5*f);VW=W/s;VH=H/s;if(!hd){VW=Math.ceil(VW);VH=Math.ceil(VH)}
  F=f;L=2;R=VW-2;floorY=Math.round(VH-(hd?63:46));eatD=hd?20:15;HL=3;HR=HW-3;DY=0;cv.width=hd?HW:VW;cv.height=hd?HH:VH;cs.width=(hd?HW*f:VW*s)/d+'px';cs.height=(hd?HH*f:VH*s)/d+'px';reset0();
  const r=document.documentElement.style,b=HH-295,t=Math.max(0,Math.round(b*.35)),mx=HW-136>>1;r.setProperty('--u',1.5*f/d+'px');r.setProperty('--f',f/d+'px');r.setProperty('--l',4);r.setProperty('--pill',`url(${pill(15,'#fff6e6').toDataURL()})`);r.setProperty('--pillon',`url(${pill(15,'#ffc4cf').toDataURL()})`);r.setProperty('--panel',`url(${pill(15,'#fffaf0').toDataURL()})`);
@@ -101,7 +101,7 @@ let mode='home',parts=[],food=null,letter=null,game=null,peek=null,bgKey='',bg=d
 // ---- speech, one line at a time
 let sayQ=[],sayT=0;
 const say=(t,ms=2400)=>{if(sayQ.length<4)sayQ.push([t,ms]);if(sayT-now()>1100)sayT=now()+1100};
-function talk(){if(now()<sayT)return;if(sq){$('say').style.opacity=0;return}const n=sayQ.shift(),e=$('say');if(UP&&n)e.style.bottom=(inYard()?176:116+(hd?K(GY-P.y):0))*F/(devicePixelRatio||1)+'px';if(n){e.firstChild.textContent=n[0];e.style.opacity=1;sayT=now()+n[1]}else e.style.opacity=0}
+function talk(){if(now()<sayT)return;if(sq){$('say').style.opacity=0;return}const n=sayQ.shift(),e=$('say');if(UP&&n)e.style.bottom=(nst?34:inYard()?176:116+(hd?K(GY-P.y):0))*F/(devicePixelRatio||1)+'px';if(n){e.firstChild.textContent=n[0];e.style.opacity=1;sayT=now()+n[1]}else e.style.opacity=0}
 const face=(f,ms)=>{P.face=f;P.until=now()+ms};
 const add=(k,x,y,vx,vy,life,c)=>{if(parts.length<160)parts.push({k,x,y,vx,vy,life,c})};
 const hearts=(n,x=P.x,y=P.y-34)=>{for(let i=0;i<n;i++)add('mini',x+rnd(-10,10),y+rnd(-4,8),rnd(-.2,.2),rnd(-.9,-.4),26)};
@@ -116,13 +116,13 @@ function pass(h){others(h);const a=A();if(!a.born||h<=0)return;h=Math.min(h,72);
   if(a.poopAt&&t>=a.poopAt){a.poops=Math.min(3,a.poops+1);a.poopAt=0}
   a.food=clamp(a.food-6*d*k,5);a.joy=clamp(a.joy-5*d*k,5);a.clean=clamp(a.clean-3*d*k*(1+a.poops*.4),5);a.energy=clamp(a.energy+(zz?14:-4)*d,5);
   if(a.asleep&&a.energy>=100&&!night){a.asleep=false;if(!off){say('Good morning!');face('happy',1500);bar()}}
-  if(!zz&&NEEDS.some(n=>a[n]<20)){a.low+=d;if(a.low>=3&&slips<2){a.low=0;slips++;if(a.stage<2)a.slip++}}else a.low=Math.max(0,a.low-d);
+  if(!zz&&['food','joy','clean'].some(n=>a[n]<20)){a.low+=d;if(a.low>=3&&slips<2){a.low=0;slips++;if(a.stage<2)a.slip++}}else a.low=Math.max(0,a.low-d);
   h-=d;t+=d*HOUR}}
 const dayKey=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function daysTogether(){const m=/^(\d+)-(\d+)-(\d+)$/.exec(cfg.since);if(!m)return null;const a=new Date(+m[1],m[2]-1,+m[3]),t=new Date();t.setHours(0,0,0,0);const n=Math.round((t-a)/DAY);return n>=0?{n,anniv:n>0&&a.getDate()===t.getDate()&&a.getMonth()===t.getMonth(),y:t.getFullYear()-a.getFullYear()}:null}
-function daily(){if(!A().born||S.day===dayKey())return;S.streak=S.day===dayKey(-1)?S.streak+1:1;S.day=dayKey();S.st.streakBest=Math.max(S.st.streakBest,S.streak);const c=10+Math.min(S.streak,7)*2;earn(c);say('Day '+S.streak+': +'+c+' coins');
+function daily(){if(!A().born||S.day===dayKey())return;S.streak=S.day===dayKey(-1)?S.streak+1:1;S.day=dayKey();growDay();S.st.streakBest=Math.max(S.st.streakBest,S.streak);nestDay();const c=10+Math.min(S.streak,7)*2;earn(c);say('Day '+S.streak+': +'+c+' coins');
  const d=daysTogether();if(d&&d.anniv&&S.anniv!==d.y+cfg.since){S.anniv=d.y+cfg.since;say(d.y+(d.y>1?' years':' year')+' together!',6000);confetti(60);face('happy',5000)}}
-function grow(){const a=A();if(!a.born||a.cross>0)return;const age=(now()-a.born)/DAY,st=age>=GROW[2]?2:age>=GROW[1]?1:0;if(st<=a.stage)return;a.stage=st;if(isHD(a.sp)&&st<2){save();return}glow=50;buzz(60);
+function grow(){const a=A();if(!a.born||a.cross>0)return;const age=(now()-a.born)/DAY,st=age>=GROW[2]?2:age>=GROW[1]?1:0;if(st<=a.stage)return;a.stage=st;if(isHD(a.sp)){if(st===2){S.st.grown++;if(a.slip<=2)S.st.spark++;checkEggs()}save();return}glow=50;buzz(60);
  if(st===2){a.form=a.slip<=2?'sparkle':a.slip<=5?'sunny':'rascal';S.album[a.sp+':'+a.form]=now();S.st.grown++;if(a.form==='sparkle')S.st.spark++;earn(25);say(a.name+(isHD(a.sp)?' has a style now!':' grew up!'),3000);say('A '+(isHD(a.sp)?MOOD[a.form]+' '+kit().kind.split(' ').pop():FORMS[a.form]+' '+SPECIES[a.sp])+'!',4000);if(old())say('Pick a new egg in the book',4000)}
  else say(a.name+' is growing!',3000);checkEggs();save()}
 // Pets in the old drawing style stay out of sight until they are redrawn, unless this save already has one.
@@ -133,12 +133,12 @@ function hello(){heard();const gone=(now()-S.t)/HOUR;if(S.place&&(gone>24||UP&&g
  if(inYard()){if(gone>2)say(cfg.her?'Hi '+cfg.her+'!':'You are back!')}
  else if(a.born&&(a.mess.length>was||wrecked)){if(wrecked&&HDS[kit().pre+'m_caught'])mo={k:'caught',p:'caught',id:wrecked,n:0};say(cfg.her?cfg.her+'. You were gone so long.':'You were gone so long.',3200);say('Look what I did.',3200)}
  else if(a.cross>0){}
- else if(a.born&&!a.asleep&&isHD(a.sp)&&(S.due||S.find||gone>3&&now()-S.trip>20*HOUR)&&!letter)S.due?bringDue():comeHome(!!S.find);
- else if(a.born&&!a.asleep&&gone>2){say(cfg.her?'Hi '+cfg.her+'!':'You are back!');face('happy',2500);P.hop=8;hearts(6);if(hd){squishAt=now()+3000;back=now()+15000}}save();bgKey='';bar()}
+ else if(a.born&&!a.asleep&&isHD(a.sp)&&(S.due||S.find||gone>3&&now()-S.trip>(persona(a)==='explorer'?12:20)*HOUR)&&!letter)S.due?bringDue():comeHome(!!S.find);
+ else if(a.born&&!a.asleep&&gone>2){say(cfg.her?'Hi '+cfg.her+'!':'You are back!');if(persona(a))say(pick(PERS[a.ps].hi),2600);face('happy',2500);P.hop=8;hearts(6);if(hd){squishAt=now()+3000;back=now()+15000}}save();bgKey='';bar()}
 // ---- wishes
 function wish(){const a=A();S.want={k:pick(['snack','snack','catch','peek','bath','cuddle']),until:now()+3*HOUR};const wq=wxWish();if(wq&&hd&&Math.random()<.6)S.want.k=wq;if(S.want.k==='snack')S.want.f=pick(FOODS);if(S.want.k==='bath')a.clean=Math.min(a.clean,75);cuddle=0;P.hop=5;buzz(15)}
 const wishIcon=()=>({warm:'warm',ice:'ice',snack:S.want.f,catch:'star',peek:'star',bath:'bubble',cuddle:'heart'})[S.want.k];
-function granted(k,f){if(!S.want||S.want.k!==k||f&&S.want.f!==f)return;S.want=null;S.nextWant=now()+rnd(1.5,3.5)*HOUR;S.st.wish++;earn(8);bond(4);hearts(8);say('Wish granted! +8');checkEggs()}
+function granted(k,f){if(!S.want||S.want.k!==k||f&&S.want.f!==f)return;S.want=null;tend({cuddle:'cuddle',catch:'rascal',peek:'rascal',snack:'foodie'}[k]||'dreamer',1.5);S.nextWant=now()+rnd(1.5,3.5)*HOUR;S.st.wish++;earn(8);bond(4);hearts(8);say('Wish granted! +8');checkEggs()}
 // ---- buttons
 const icon=n=>{if(hd&&(HDS[n]||n==='book')){const q=hdImg(n==='book'?'al_btn':n),c=document.createElement('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').drawImage(q.c,0,0);c.style.cssText=`width:calc(var(--f)*${q.w});height:calc(var(--f)*${q.h})`;return c}const c=document.createElement('canvas');c.width=c.height=10;art(c.getContext('2d'),n,0,0);return c};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
@@ -146,20 +146,20 @@ const btn=(x,f,label)=>{const b=el('button');b.append(typeof x==='string'?el('b'
 const BTN=[['food',()=>cfg.fav,()=>tray('food'),'Feed'],['joy',()=>'star',()=>tray('play'),'Play'],['clean',()=>'bubble',()=>bath(),'Wash'],['energy',()=>'moon',()=>sleep(),'Sleep'],['book',()=>'book',()=>menu('eggs'),'Book']];
 // On the back the buttons would cover the cat's feet, so they go away until she touches the screen.
 const shy=()=>!guiding()&&!UP&&hd&&mode==='home'&&now()-touchAt>8000;
-function touched(){touchAt=now();const a=A();minded(touchAt);hiTouch()}
+function touched(){touchAt=now();if(missed)caughtIt();const a=A();minded(touchAt);hiTouch()}
 function bar(){topBar();const e=$('bar'),a=A();if(slide||mode==='house'){e.hidden=true;return}if(inYard()){yardBar(e);return}e.textContent='';e.hidden=away||!a.born||!!sq||shy()||mode!=='home'&&mode!=='bath';if(!a.born)return;for(const[k,ic,fn,lb]of BTN){const b=btn(icon(ic()),fn,lb),i=el('i');if(k!=='book'){i.style.height=a[k]+'%';if(a[k]<30)b.className='low'}else i.style.height=0;if(k==='clean'&&mode==='bath'||k==='energy'&&a.asleep)b.className='on';b.prepend(i);e.append(b)}}
 const zzz=()=>{if(A().asleep){say('Shh... sleeping');return true}};
 const stir=()=>{back=0;act=null;if(mo&&mo.k==='peep')peepOut(0);else mo=null};
 function tray(kind){if(zzz())return;stir();if(kind==='play'&&sulk())return;mode='tray';$('bar').hidden=true;const e=$('tray');e.hidden=false;e.textContent='';touchAt=now();
  if(kind==='food')wxTray(e);if(kind==='food')for(const f of FOODS)e.append(btn(icon(f),()=>{home();if(A().food>=98){say('So full!');face('happy',1200);return}food={k:f,x:clamp(P.x+(P.x>(L+R)/2?-28:28),L+(hd?16:8),R-(hd?14:8)),y:UP?P.y-85:-10,bites:0,n:0}},f));
- if(kind==='play'){e.append(btn('Catch',startGame),hd?btn('Peekaboo',startHide):btn('Which way',startPeek))}}
+ if(kind==='play'){if(hd)e.append(mgBtn('Catch','catch',startGame),mgBtn('Peekaboo','peek',startHide));else e.append(btn('Catch',startGame),btn('Which way',startPeek))}}
 function home(){mode='home';noteBack=null;$('note').className='';handOff();$('tray').hidden=$('menu').hidden=true;$('note').style.display='none';bar()}
-function sleep(){const a=A();stir();food=null;if(a.asleep){a.asleep=false;say('Good morning!');face('happy',1500)}else{a.asleep=true;mode='home';P.tx=P.x;say('Night night...')}save();bar()}
+function sleep(){const a=A();stir();food=null;if(a.asleep){a.asleep=false;say('Good morning!');face('happy',1500)}else{if(a.energy<60||nightNow())tend('dreamer',3);a.asleep=true;mode='home';P.tx=P.x;say('Night night...')}save();bar()}
 function bath(){if(zzz())return;stir();if(mode==='bath'){home();return}if(A().clean>=99){say('Already clean!');return}mode='bath';bathT=now()+20000;say('Rub to wash!');bar()}
 const tired=()=>{if(A().energy<12){home();say('Too sleepy to play');face('sad',1500);return true}};
-const played=(n)=>{const a=A();a.joy=clamp(a.joy+12+n*2);a.energy=clamp(a.energy-8,5);a.food=clamp(a.food-3,5);bond(3)};
-function startGame(){if(tired())return;stir();home();mode='game';bar();game={end:now()+20000,score:0,items:[],next:0};say('Drag to catch hearts!',1600);P.y=GY}
-function endGame(){const n=game.score,best=n>S.best,c=FURN.pay(S,Math.floor(n/2),dayKey());S.best=Math.max(S.best,n);S.st.caught+=n;game=null;home();played(n);if(c)earn(c);say(best&&n?'New record: '+n+'! +'+c:n+' hearts! +'+c+' coins',3000);face('happy',2000);granted('catch');checkEggs();save()}
+const played=(n)=>{const a=A();tend('rascal',3);a.joy=clamp(a.joy+12+n*2);a.energy=clamp(a.energy-8,5);a.food=clamp(a.food-3,5);bond(3)};
+function startGame(){if(hd){catchGo();return}if(tired())return;stir();home();mode='game';bar();game={end:now()+20000,score:0,items:[],next:0};say('Drag to catch hearts!',1600);P.y=GY}
+function endGame(){if(game&&game.v2){catchEnd();return}const n=game.score,best=n>S.best,c=FURN.pay(S,Math.floor(n/2),dayKey());S.best=Math.max(S.best,n);S.st.caught+=n;game=null;home();played(n);if(c)earn(c);say(best&&n?'New record: '+n+'! +'+c:n+' hearts! +'+c+' coins',3000);face('happy',2000);granted('catch');checkEggs();save()}
 function startPeek(){if(tired())return;home();mode='peek';peek={n:0,win:0,wait:0};P.tx=(L+R)/2;const e=$('tray');bar();e.hidden=false;e.textContent='';e.append(btn('<',()=>guess(-1),'Left'),btn('>',()=>guess(1),'Right'));say('Which way will I hop?',1800)}
 function guess(d){if(!peek||peek.wait)return;const w=Math.random()<.5?-1:1,ok=w===d;P.tx=(L+R)/2+w*26;P.hop=8;peek.wait=now()+1100;peek.n++;if(ok){peek.win++;S.st.peek++;face('happy',900);hearts(3);buzz(15)}else face('sad',900);sayQ=[];sayT=0;say(ok?'Yes!':'Other way!',800)}
 function endPeek(){const w=peek.win;peek=null;home();played(w);const c=FURN.pay(S,w*3,dayKey());if(c)earn(c);say(w+' of 5! +'+c+' coins',2800);face(w>2?'happy':'idle',1500);granted('peek');checkEggs();save()}
@@ -172,7 +172,7 @@ function menu(tab){$('menu').className='';sayQ=[];sayT=0;$('say').style.opacity=
  for(const[k,i,l]of[...(isHD(A().sp)?[['moments','star','Moments'],['likes','heart','Favourites']]:[]),...(old()?[['eggs','egg','Eggs'],['album','book','Album']]:[]),['shop','bag','Shop'],...(isHD(A().sp)?[['box','crate','Furniture box']]:[]),['mail','mail','Letters'],['stats','bars','Care'],...(S.pets.length>1?[['pals','ball','Friends']]:[])]){const b=btn(icon(i),()=>{if(k==='shop'){page.dep=UP?'furn':'';page.shop=0}menu(k)},l);if(k===tab)b.className='on';h.append(b)}h.append(btn('X',home,'Close'));m.append(h);topBar();
  const body=el('div','cards'),foot=el('div','foot');let cards=[],hint='';const wideCards=tab==='box'||tab==='shop'&&isHD(A().sp)&&(page.dep||'furn')==='furn';if(UP&&wideCards)body.className='cards two';const empty=(t,x)=>{body.className='one';body.append(el('p','',t),el('small','',x))};
  if(tab==='moments'){const m=A().mom,n=Object.keys(m).length;hint=n>=realAll()?'All '+n+' moments found!':n+' of '+realAll()+' moments seen';cards=Object.keys(MO()).map(k=>({c:momCv(k,!m[k]),t:m[k]?MO()[k][0]:'???',f:()=>m[k]?photo(k):MO()[k][1]}));
-  cards.push(...postCards(),...pebbleCard());for(const k of Object.keys(S.finds))cards.push({c:findCv(k),t:'x'+S.finds[k],f:()=>'A little find: '+FINDS[k]})}
+  cards.push(...grewCards(),...postCards(),...pebbleCard());for(const k of Object.keys(S.finds))cards.push({c:findCv(k),t:'x'+S.finds[k],f:()=>'A little find: '+FINDS[k]})}
  if(tab==='likes'){$('menu').className='likes';hint=favHint(A());cards=favCards(A())}
  if(tab==='eggs'){hint=S.eggs.length+' of '+Object.keys(SPECIES).length+' eggs found';cards=Object.keys(SPECIES).map(sp=>{const own=S.eggs.includes(sp),q=eggGoal(sp,cfg.species);return{c:eggCv(sp,!own),t:own?SPECIES[sp]:q?Math.min(S.st[q.k],q.n)+'/'+q.n:'???',f:()=>{if(!own)return q?q.t:'A secret egg. Someone has to give it to you';if(A().stage<2)return A().born?'Raise '+A().name+' to grown-up first':'Hatch this egg first';hatchNew(sp)}}})}
  if(tab==='album'){const all=[];S.pets.forEach((p,i)=>{if(p.born)all.push({c:petCv({species:p.sp,coat:p.coat,size:p.stage,form:p.form,hat:p.hat}),t:p.name,on:i===S.act,f:()=>{if(i===S.act)return p.name+' is with you now';if(A().born&&A().stage<2)return 'Raise '+A().name+' to grown-up first';go(i)}})});
@@ -184,10 +184,10 @@ function menu(tab){$('menu').className='';sayQ=[];sayT=0;$('say').style.opacity=
  if(tab==='box'){cards=boxCards();hint=cards.length?'Tap to put out or away':'';if(!cards.length)empty('Your box is empty','The shop has something to fill it')}
  if(dep==='furn'){hint=S.coins+' coins';cards=shopCards();if(!cards.length)empty('Everything is yours!','New things come with updates')}
  else if(dep===''){hint=S.coins+' coins';cards=[{c:deptCv('furn'),t:'Furniture',f:go('furn')},{c:petCv({species:A().sp,coat:A().coat,size:A().stage,form:A().form,hat:'berry'}),t:'Outfits',f:go('hats')},{c:deptCv('rooms'),t:'Rooms',f:go('rooms')}]}
- else if(tab==='shop'){hint=S.coins+' coins';cards=[...(dep==='rooms'?[]:HATS).filter(k=>(PRICE[k]||k==='none'||S.hats.includes(k))&&isHD(A().sp)?drawn(A().sp)||!SUITS[k]:!SUITS[k]).map(k=>({own:S.hats.includes(k),on:A().hat===k,c:petCv({species:A().sp,coat:A().coat,size:A().stage,form:A().form,hat:k}),n:HATNAME[k],p:PRICE[k],buy:()=>S.hats.push(k),use:()=>{A().hat=k}})),
-   ...(dep==='hats'?[]:Object.keys(ROOMS)).filter(k=>k!=='bamboo'||S.rooms.includes(k)).map(k=>({own:S.rooms.includes(k),on:(A().room||kit().room||S.room||cfg.room)===k,c:(()=>{const c=el('canvas');c.width=c.height=48;const t=c.getContext('2d'),q=ROOMS[k];t.fillStyle=q[0];t.fillRect(8,8,32,20);t.fillStyle=q[2];t.fillRect(8,28,32,12);t.fillStyle=q[4];t.fillRect(26,11,10,11);t.fillStyle='#fff';t.fillRect(28,13,6,7);return c})(),n:k[0].toUpperCase()+k.slice(1)+' room',p:PRICE.room,buy:()=>S.rooms.push(k),use:()=>{A().room=S.room=k;bgKey=''}}))].map(o=>({c:o.c,on:o.on,t:o.own?(o.on?'On':'Use'):o.p+' c',f:()=>{if(o.own){o.use();save();menu('shop');return}if(S.coins<o.p)return o.n+' costs '+o.p+'. You have '+S.coins;if(page.ask!==o.n){page.ask=o.n;return 'Tap again to buy '+o.n}page.ask='';S.coins-=o.p;o.buy();o.use();buzz(30);save();menu('shop')}}))}
+ else if(tab==='shop'){hint=S.coins+' coins';cards=[...(dep==='hats'?wearCards():[]),...(dep==='rooms'?[]:HATS).filter(k=>(PRICE[k]||k==='none'||S.hats.includes(k))&&isHD(A().sp)?drawn(A().sp)&&!tiny(A())||!SUITS[k]:!SUITS[k]).map(k=>({own:S.hats.includes(k),on:A().hat===k,c:petCv({species:A().sp,coat:A().coat,size:A().stage,form:A().form,hat:k}),n:HATNAME[k],p:PRICE[k],buy:()=>S.hats.push(k),use:()=>{A().hat=k}})),
+   ...(dep==='hats'?[]:Object.keys(ROOMS)).filter(k=>k!=='bamboo'||S.rooms.includes(k)).map(k=>({own:S.rooms.includes(k),on:(A().room||kit().room||S.room||cfg.room)===k,c:(()=>{const c=el('canvas');c.width=c.height=48;const t=c.getContext('2d'),q=ROOMS[k];t.fillStyle=q[0];t.fillRect(8,8,32,20);t.fillStyle=q[2];t.fillRect(8,28,32,12);t.fillStyle=q[4];t.fillRect(26,11,10,11);t.fillStyle='#fff';t.fillRect(28,13,6,7);return c})(),n:k[0].toUpperCase()+k.slice(1)+' room',p:PRICE.room,buy:()=>S.rooms.push(k),use:()=>{A().room=S.room=k;bgKey=''}}))].map(o=>({c:o.c,on:o.on,t:o.own?(o.on?'On':'Use'):o.p+' c',f:()=>{if(o.own){o.use();save();if(wearSaid())return;menu('shop');return}if(S.coins<o.p)return o.n+' costs '+o.p+'. You have '+S.coins;if(page.ask!==o.n){page.ask=o.n;return 'Tap again to buy '+o.n}page.ask='';S.coins-=o.p;o.buy();o.use();buzz(30);save();menu('shop')}}))}
  if(tab==='mail'){const l=S.letters;body.className='one';const i=page.mail=clamp(page.mail||0,0,Math.max(0,l.length-1));body.append(el('p','',l.length?l[i].text:'No letters yet'));if(l.length)body.append(el('small','',(l[i].from?'love, '+l[i].from+', ':'')+new Date(l[i].t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})));foot.append(btn('<',()=>{page.mail=i-1;menu('mail')},'Newer'),el('span','',l.length?(i+1)+' of '+l.length:''),btn('>',()=>{page.mail=i+1;menu('mail')},'Older'))}
- if(tab==='stats'){const a=A();body.className='one';body.append(el('p','',a.name+' the '+(a.form?(isHD(a.sp)?MOOD[a.form]:FORMS[a.form])+' ':'')+(isHD(a.sp)?kit().kind:SPECIES[a.sp])));const care=a.slip<=2?'Excellent':a.slip<=5?'Good':'Wild';for(const x of['Age: '+Math.floor((now()-a.born)/DAY)+' days'+(a.stage<2&&!isHD(a.sp)?', grows up on day '+GROW[2]:''),'Care: '+care,...(isHD(a.sp)?[]:['Love: '+Math.floor(a.bond)]),'Coins: '+S.coins+'   Streak: '+S.streak])body.append(el('small','',x));if(isHD(a.sp))body.insertBefore(pips(FURN.hearts(S,a.sp),2),body.children[1])}
+ if(tab==='stats'){const a=A();body.className='one';body.append(el('p','',a.name+' the '+(isHD(a.sp)?persona(a)?PERS[a.ps].n:kit().kind:(a.form?FORMS[a.form]+' ':'')+SPECIES[a.sp])));const care=a.slip<=2?'Excellent':a.slip<=5?'Good':'Wild';for(const x of[...(isHD(a.sp)?persLines(a):[]),...(isHD(a.sp)?[growLine(a)]:[]),'Age: '+Math.floor((now()-a.born)/DAY)+' days'+(a.stage<2&&!isHD(a.sp)?', grows up on day '+GROW[2]:''),'Care: '+care,...(isHD(a.sp)?[]:['Love: '+Math.floor(a.bond)]),'Coins: '+S.coins+'   Streak: '+S.streak].filter(x=>UP||!isHD(a.sp)||!/^(Age|Care|And a bit)/.test(x)))body.append(el('small','',x));if(isHD(a.sp)){body.insertBefore(pips(FURN.hearts(S,a.sp),2),body.children[1]);if(a.round)UP?body.insertBefore(starsTag(a.round),body.children[1]):body.children[1].append(starsTag(a.round));if(a.age==='grown')foot.append(btn('Start over',askOver,'Start over as a baby'))}}
  if(cards.length){const n=UP?wideCards?6:9:3,max=Math.ceil(cards.length/n)-1,i=page[tab]=clamp(page[tab]||0,0,max),sp=el('span','',hint);for(const c of cards.slice(i*n,i*n+n)){const b=btn(c.c,()=>{const r=c.f();if(typeof r==='string')sp.textContent=r});b.append(typeof c.t==='string'?el('b','',c.t):c.t);if(c.on)b.className='on';body.append(b)}
   foot.append(btn('<',()=>{page[tab]=i?i-1:max;menu(tab)},'Back'),sp,btn('>',()=>{page[tab]=i<max?i+1:0;menu(tab)},'Next'))}
  m.append(body);if(foot.childNodes.length)m.append(foot)}
@@ -197,12 +197,12 @@ function visit(i){leave();if(!A().born){S.pets.splice(S.act,1);if(i>S.act)i--}S.
 // ---- letters, gifts and updates
 function petMail(){const t0=cfg.link?cfg.link.t0:0;let n=0;for(const m of mailbox())if(m&&m.id&&!S.got.includes(m.id)&&!(m.at>now())){S.got.push(m.id);if((m.t||0)>=t0){S.inbox.push(m);n++}}if(S.got.length>300)S.got=S.got.slice(-200);if(n)save()}
 function deliver(){const a=A();if(guiding()||letter||sq||mo||mode!=='home'||!a.born||away||inYard()||slide)return;const put=(k,v)=>{letter={k,v,x:P.x>(L+R)/2?L+14:R-24,y:P.y-5};P.hop=6;buzz(25)};
- if(S.inbox.length){const m=S.inbox[0];put(m.k==='note'?'letter':'gift',m);say(m.k==='note'?'A letter! Tap it':m.k==='item'?giftSay(m):'A present! Tap it');if(hd&&!a.asleep&&!(a.cross>0))moment('wave');return}
+ if(S.inbox.length){const m=S.inbox[0];put(m.k==='note'?'letter':'gift',m);say(m.k==='note'?'A letter! Tap it':m.k==='item'?giftSay(m):'A present! Tap it');if(hd&&!a.asleep&&!(a.cross>0)){if(persona(a)==='foodie'&&Math.random()<.6){const l=letter;letter=null;persGo('paper','sniff');letter=l}else moment('wave')}return}
  if(!TRY&&N&&N.update){let u='';try{u=N.update()}catch(e){}if(u){try{u=JSON.parse(u)}catch(e){u=0}if(u&&S.skip!==u.build+dayKey()){put('parcel',u);say('A parcel! An update');return}}}
  if(cfg.notes.length&&now()>S.nextNote){let left=cfg.notes.filter(x=>!S.seen.includes(x));if(!left.length){S.seen=[];left=cfg.notes}const t=S.seen.length||S.first?pick(left):left[0];S.first=1;S.seen.push(t);S.nextNote=now()+cfg.every*HOUR;S.inbox.push({id:'',k:'note',text:t,from:cfg.from,t:now()});save()}}
 function card(text,small,btns){const e=$('note');e.classList.remove('item');e.textContent='';e.append(el('p','',text));if(small)e.append(el('small','',small));e.style.fontSize=text.length>150?'calc(var(--u)*5.5)':text.length>80?'calc(var(--u)*6.5)':'';e.style.display='flex';sayQ=[];sayT=0;$('say').style.opacity=0;mode='note';$('bar').hidden=true;e.onclick=btns?null:()=>{home();hearts(8);face('happy',1600)};if(btns){const d=el('div','foot');for(const[t,f]of btns)d.append(btn(t,f));e.append(d)}}
 function openLetter(){const{k,v}=letter;letter=null;buzz(30);if(mo&&mo.k==='wave')mo=null;
- if(k==='find'){S.find='';squishAt=now()+3400;back=now()+15000;S.finds[v]=(S.finds[v]||0)+1;earn(5);hearts(4);say('For you: '+FINDS[v]+'! +5',3000);if(TEASE[v])say(TEASE[v][1],2600);seen('find');hiAsk=now()+7000;hush();planHi();save();return}
+ if(k==='find'){tend('explorer',2);persFind();S.find='';squishAt=now()+3400;back=now()+15000;S.finds[v]=(S.finds[v]||0)+1;earn(5);hearts(4);say('For you: '+FINDS[v]+'! +5',3000);if(TEASE[v])say(TEASE[v][1],2600);seen('find');hiAsk=now()+7000;hush();planHi();save();return}
  if(k==='parcel'){card('Update ready!',(v.news||'New things for your pet').slice(0,120),[['Later',()=>{S.skip=v.build+dayKey();save();home()}],['Install',()=>{save();card('Installing...','Your pets are safe');try{N.install()}catch(e){home()}}]]);return}
  S.inbox.shift();
  if(v.k==='item'&&FURN.ITEMS[v.item]){openItem(v);return}
@@ -213,28 +213,30 @@ function openLetter(){const{k,v}=letter;letter=null;buzz(30);if(mo&&mo.k==='wave
  checkEggs();save()}
 // ---- touch. Everything important is a single tap or a rub, because HyperOS uses double tap itself
 const pos=e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;return{x:(e.clientX-r.left)*d/s,y:(e.clientY-r.top)*d/s}};
-const onPet=p=>Math.abs(p.x-P.x)<17&&p.y>P.y-42&&p.y<P.y+6,poopX=i=>[L+24,R-32,(L+R)/2+8][i],fx=p=>p.x*KX,fy=p=>p.y*KX,inBox=(p,[x,y],w,h)=>fx(p)>=x&&fx(p)<x+w&&fy(p)>=y&&fy(p)<y+h;
-cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const hid=$('bar').hidden,quiet=now()-touchAt;touched();if(sq||away)return;if(wDown(e))return;if(hid&&mode==='home')bar();down={...pos(e),d:0,floor:0};if(realDown(e,quiet))return;if(mode==='hide'){hideTap(down);down=null;return}if(held()&&mode==='home'&&onPet(down)){down=null;openLetter();return}if(mo&&mo.k==='peep'){if(inBox(down,[SP.tree[0]-4,SP.tree[1]+20],50,50))peepOut(1);down=null;return}if(mo&&(mo.k==='melt'||mo.k==='wave')&&onPet(down))mo=null;if(act)act=null;if(mode==='tray'||mode==='menu')home();else if(letter&&!held()&&mode==='home'&&Math.abs(down.x-letter.x)<14&&Math.abs(down.y-letter.y)<13){down=null;openLetter()}};
-cv.onpointermove=e=>{if(!down)return;touched();const p=pos(e),d=Math.hypot(p.x-down.x,p.y-down.y),a=A();if(realMove(e)||wMove(e,p))return;down.d+=d;down.x=p.x;down.y=p.y;
+const onPet=p=>Math.abs(p.x-P.x)<17&&p.y>P.y-(hd&&A().age==='grown'?54:42)&&p.y<P.y+6,poopX=i=>[L+24,R-32,(L+R)/2+8][i],fx=p=>p.x*KX,fy=p=>p.y*KX,inBox=(p,[x,y],w,h)=>fx(p)>=x&&fx(p)<x+w&&fy(p)>=y&&fy(p)<y+h;
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const hid=$('bar').hidden,quiet=now()-touchAt;touched();if(sq||away)return;if(wDown(e))return;if(hid&&mode==='home')bar();down={...pos(e),d:0,floor:0};if(growTap())return;if(persTap())return;if(realDown(e,quiet))return;if(mode==='hide'){hideTap(down);down=null;return}if(held()&&mode==='home'&&onPet(down)){down=null;openLetter();return}if(mo&&mo.k==='peep'){if(inBox(down,[SP.tree[0]-4,SP.tree[1]+20],50,50))peepOut(1);down=null;return}if(mo&&(mo.k==='melt'||mo.k==='wave')&&onPet(down))mo=null;if(act)act=null;if(mode==='tray'||mode==='menu')home();else if(letter&&!held()&&mode==='home'&&Math.abs(down.x-letter.x)<14&&Math.abs(down.y-letter.y)<13){down=null;openLetter()}};
+cv.onpointermove=e=>{if(!down)return;touched();const p=pos(e),d=Math.hypot(p.x-down.x,p.y-down.y),a=A();showRub(p,d);if(realMove(e)||wMove(e,p))return;down.d+=d;down.x=p.x;down.y=p.y;
  if(mode==='game'){P.tx=clamp(p.x,L+10,R-10);return}
  if(!a.born){if(mode==='home'&&Math.abs(p.x-P.x)<22){a.warm+=d*.12;rub+=d;if(rub>25){rub=0;hearts(1);buzz(10)}if(a.warm>=100)hatch()}return}
  if(hd&&mode==='home'&&!a.asleep&&!food&&!(a.cross>0)&&!letter&&p.y>GY-14&&(mo?mo.k==='aim':!act&&!onPet(p))){if(d<9)down.floor+=d;if(!mo&&down.floor>15)moment('aim');if(mo){mo.x=p.x;P.flip=p.x>P.x?1:-1}return}
- if(!onPet(p)||mode!=='home'&&mode!=='bath'||mo)return;rub+=d;lastRub=now();
+ if(persona(a)==='cuddle'&&mode==='home'&&!mo&&!a.asleep&&!food&&!(a.cross>0)&&!onPet(p)){act=null;P.tx=clamp(p.x,L+24,R-22);idleAt=now()+2500;return}if(!onPet(p)||mode!=='home'&&mode!=='bath'||mo)return;rub+=d;lastRub=now();
  if(mode==='bath'){a.clean=clamp(a.clean+d*.22);if(Math.random()<.5)add('bub',p.x+rnd(-5,5),p.y+rnd(-4,4),rnd(-.2,.2),rnd(-.5,-.1),30);if(a.clean>=100){S.st.baths++;home();say('Squeaky clean!');face('happy',1800);bond(3);hearts(6);granted('bath');checkEggs();save();if(hd)setTimeout(()=>{if(mode==='home'&&!A().asleep&&!sq&&!letter)realGo(realBath())||moment('zoom')},1500)}return}
- if(a.asleep)return;if(a.cross>0){soothe(d*.3);return}face('happy',500);if(hd&&(belly=t0rub(belly,d))>230){belly=0;moment('laugh');return}if(rub>30){rub=0;rubbed();hearts(2);a.joy=clamp(a.joy+1.5);bond(.5);buzz(8);if(S.want&&S.want.k==='cuddle'&&++cuddle>=5)granted('cuddle')}};
-cv.onpointerup=cv.onpointercancel=e=>{if(!down)return;if(wUp(e))return;const t=down.d<4&&e.type==='pointerup',p=down,a=A();down=null;if(mo&&mo.k==='aim'){mo.go=1;return}if(!t||mode!=='home')return;
+ if(a.asleep)return;if(a.cross>0){soothe(d*.3);return}face('happy',500);if(hd&&(belly=t0rub(belly,d))>230){belly=0;moment('laugh');tend('cuddle',1.5);return}if(rub>30){rub=0;rubbed();tend('cuddle',.4);hearts(2);a.joy=clamp(a.joy+1.5);bond(.5);buzz(8);if(S.want&&S.want.k==='cuddle'&&++cuddle>=5)granted('cuddle')}};
+cv.onpointerup=cv.onpointercancel=e=>{if(!down)return;if(wUp(e))return;const t=down.d<4&&e.type==='pointerup',p=down,a=A();down=null;if(mo&&mo.k==='aim'){mo.go=1;return}if(t&&mode==='game'&&game&&game.v2){catchTap(p);return}if(!t||mode!=='home')return;
  if(!a.born){say('Rub the egg to warm it');P.hop=2;return}
  for(let i=0;i<a.poops;i++)if(Math.abs(p.x-poopX(i))<9&&Math.abs(p.y-(P.y+1))<10&&!(onPet(p)&&Math.abs(P.x-poopX(i))<4)){a.poops--;earn(1);buzz(15);say('All tidy!',1200);for(let j=0;j<5;j++)add('bub',poopX(i)+rnd(-5,5),P.y,rnd(-.3,.3),rnd(-.6,-.2),20);save();return}
  if(hd&&fly&&Math.hypot(p.x-fly.x,p.y-fly.y)<15&&!a.asleep){if(a.cross>0){say('Hmph.');return}moment('catch');return}
  if(hd&&tidy(p))return;
  if(favTap(p)||hd&&itemTap(p))return;
- if(mo)return;
+ if(mo){if(hd&&!onPet(p))roomTap(p,1)||roomTap(p,0);return}
  if(onPet(p)){if(a.asleep){say('Zzz...');return}if(a.cross>0){say(pick(['Hmph.','Not now.','You left me.','I am not looking at you.']),1500);buzz(8);mo={k:'hiss',p:'arch',f:'hiss',n:0};return}P.hop=6;face('happy',800);hearts(1);buzz(12)}
- else if(hd&&!a.asleep&&!food&&!taken('climb')&&inBox(p,[SP.tree[0]-2,SP.tree[1]+4],54,72)){if(!sulk())squish()}
- else if(hd&&!a.asleep&&!food&&!a.mess.includes('pole')&&!taken('scratch')&&inBox(p,[SP.pole[0]-4,SP.pole[1]-4],38,54)){act={k:'scratch'};P.tx=(poleX()+(kit().hug||31))/KX}
- else if(daysTogether()&&(UP?inBox(p,[S.pets.length>1?4:HW/2-26,33],52,16):p.x>L-2&&p.x<L+34&&p.y>24&&p.y<46)){say(daysTogether().n.toLocaleString('en')+' days together');hearts(3)}
+ else if(hd&&roomTap(p,1)){}
+ else if(hd&&!a.asleep&&!food&&!taken('climb')&&inBox(p,[SP.tree[0]-2,SP.tree[1]+4],54,72)){if(!sulk()){tend('explorer',.7);squish()}}
+ else if(hd&&!a.asleep&&!food&&!a.mess.includes('pole')&&!taken('scratch')&&inBox(p,[SP.pole[0]-4,SP.pole[1]-4],38,54)){tend('explorer',.7);act={k:'scratch'};P.tx=(poleX()+(kit().hug||31))/KX}
+ else if(daysTogether()&&(UP?inBox(p,[pages().length>1?4:HW/2-26,33],52,16):p.x>L-2&&p.x<L+34&&p.y>24&&p.y<46)){say(daysTogether().n.toLocaleString('en')+' days together');hearts(3)}
+ else if(hd&&roomTap(p,0)){}
  else if(!a.asleep&&!food){P.tx=hd?clamp(p.x,L+24,R-22):clamp(p.x,L+14,R-14);idleAt=now()+4000}};
-function hatch(){const a=A();a.born=S.t=a.care=now();if(hd)seen('hello',1);sayQ=[];sayT=0;S.nextNote=Math.min(S.nextNote||Infinity,now()+15000);S.nextWant=now()+5*6e4;boom(['#fff0d2','#ffd45e',EGGC[a.sp][1],'#fff']);confetti(40);hearts(10);buzz(80);a.ask=TRY?0:1;gAt=now()+3200;face('happy',3500);P.hop=9;down=null;home();daily();sayQ=[];sayT=0;say('Hi'+(cfg.her?' '+cfg.her:'')+(TRY?"! I'm "+a.name:'!'),TRY?4500:2800);save()}
+function hatch(){const a=A();a.born=S.t=a.care=now();if(isHD(a.sp)&&drawn(a.sp))a.age='baby';if(hd)seen('hello',1);sayQ=[];sayT=0;S.nextNote=Math.min(S.nextNote||Infinity,now()+15000);S.nextWant=now()+5*6e4;boom(['#fff0d2','#ffd45e',EGGC[a.sp][1],'#fff']);confetti(40);hearts(10);buzz(80);a.ask=TRY?0:1;gAt=now()+3200;face('happy',3500);P.hop=9;down=null;home();daily();if(a.age)a.gd=1;sayQ=[];sayT=0;say('Hi'+(cfg.her?' '+cfg.her:'')+(TRY?"! I'm "+a.name:'!'),TRY?4500:2800);save()}
 // ---- drawing
 const EGGC={redpanda:['#d9694a','#ffe9c9'],midnight:['#4a4359','#6fe0cc'],cat:['#fff0d2','#f7b97f'],bunny:['#ffe3ea','#ff9fb8'],dog:['#f3dcc3','#b98263'],bear:['#e8c3a0','#935c48'],frog:['#d9f5df','#70c79a'],axolotl:['#ffd9e2','#ff7d9d'],penguin:['#dff1ff','#5d7fb8'],fox:['#ffd9b8','#ee7d4a'],hamster:['#fff3cf','#eda63c'],dragon:['#cdb8ec','#6f528f']};
 function drawEgg(t,x,y,sp,crack){const[C,D]=EGGC[sp]||EGGC.cat;x=Math.round(x);for(let j=0;j<30;j++){const v=j/29*2-1,w=Math.sqrt(1-v*v)*(11+v*2.5);rect('#5b3a3a',x-w-1,y-29+j,w*2+2,1,t)}for(let j=0;j<29;j++){const v=j/29*2-1,w=Math.sqrt(1-v*v)*(11+v*2.5);for(let i=-Math.round(w);i<w;i++){const k=sp==='midnight'?0:sp.length+Object.keys(SPECIES).indexOf(sp),dot=k%3===0?(j%9<3&&(i+40+(j/9|0)*5)%10<4):k%3===1?(j>12&&j<19&&(i+j+40)%6<3):((i*i+(j-16)**2)%47<9);rect(dot?D:C,x+i,y-29+j,1,1,t);if(v>.5&&i>-w*.6||i>w*.72){t.fillStyle='#5b3a3a22';t.fillRect(x+i,y-29+j,1,1)}}}rect('#ffffffbb',x-6,y-23,2,4,t);
@@ -266,18 +268,20 @@ function egg(){const a=A(),x=P.x+(a.warm>20?Math.sin(fr*.5)*a.warm/60:0);g.fillS
  drawEgg(g,x,Math.round(P.y-P.hop),a.sp,a.warm>35?Math.min(18,(a.warm-30)/3):0);const y=P.y-44;rect('#3b2540',P.x-13,y,28,6);rect('#fff',P.x-12,y+1,26,4);rect('#f0506a',P.x-12,y+1,26*Math.min(1,a.warm/100),4)}
 function weather(){if(!win||!win.wet)return;g.save();if(hd){const q=kit().glass||[37,34,30];g.beginPath();g.arc(SP.win[0]+q[0],SP.win[1]+q[1],q[2],0,7);g.clip()}for(let i=0;i<14;i++){const x=win.x+(i*13+(win.snow?Math.round(Math.sin(fr*.05+i)*2):0)+64)%win.w,y=win.y+(i*7+fr*(win.snow?.35:1.7)*(1+i%3*.25))%(win.h-(win.snow?1:3));g.fillStyle=win.snow?'#fff':'#cfe9ff99';g.fillRect(Math.round(x),Math.round(y),1,win.snow?1:3)}g.restore()}
 let tl=0,running=true;
-function tick(){ear();fr++;const t=now(),dt=Math.min(t-tl,1000),a=A();tl=t;pass(dt/HOUR);talk();guide(t);if(fr%200===0){save();if(mode==='home')bar()}if(fr%60===0&&mode==='home'){hiTick();grow();petMail();daily();if(!slide)deliver();askSky()}if(fr%600===0){trouble();makeUp()}if(fr%20===0&&!UP&&mode==='home'&&!$('bar').hidden&&shy())$('bar').hidden=true;
- if(slide)return;if(mode==='house'){houseTick();return}if(hd!==fine()){layout();bgKey=''}if(inYard()){yardTick();return}if(sec)sec=null;if(pebble)pebbleOff();
+function tick(){ear();fr++;const t=now(),dt=Math.min(t-tl,1000),a=A();tl=t;pass(dt/HOUR);talk();guide(t);if(fr%200===0){save();if(mode==='home')bar()}if(fr%60===0&&mode==='home'){hiTick();grow();petMail();daily();if(!slide)deliver();askSky()}if(fr%600===0){trouble();makeUp()}if(a.born&&hd&&mode==='home'&&!away&&!inYard())persTick(a,t);growTick();if(fr%20===0&&!UP&&mode==='home'&&!$('bar').hidden&&shy())$('bar').hidden=true;
+ if(slide)return;if(mode==='house'){houseTick();return}if(hd!==fine()){layout();bgKey=''}if(inYard()){yardTick();return}if(sec)sec=null;if(nst)nst=null;nestTell(t);if(pebble)pebbleOff();
  hd?hdRoom():(room(),g.drawImage(bg,0,0),weather());if(P.hop>0)P.hop=Math.max(0,P.hop-.8);
  if(!a.born){hd?hdEgg():egg();particles();return}
  realHold();if(mo&&!moTick(a,t)){hdScene(a,'idle',false,null,t);return}
  if(mode==='home'&&!a.asleep){
   if(food){act=null;food.y=Math.min(food.y+(UP?5:3),P.y-9);if(food.y>=P.y-9){const side=food.x>P.x?-1:1;P.tx=clamp(food.x+side*eatD,L+12,R-12);if(Math.abs(P.x-P.tx)<2){P.flip=-side;face('eat',300);food.n++;if(food.n%9===0){food.bites++;for(let i=0;i<4;i++)add('dot',food.x,food.y+5,rnd(-.6,.6),rnd(-.9,0),12,'#ffe0a8')}
-    if(food.bites>=4&&food.k==='ice')iceDone();else if(food.bites>=4){const k=food.k,fav=k===cfg.fav;a.food=clamp(a.food+(fav?28:20));a.joy=clamp(a.joy+(fav?10:3));bond(fav?3:1.5);hearts(fav?9:3);if(a.cross>0)soothe(fav?60:40);else say(fav?'My favourite!':'Yum!',1600);face('happy',1600);if(!a.poopAt)a.poopAt=t+rnd(15,70)*6e4;food=null;granted('snack',k);did('feed',2600);save();bar();if(!guiding())realFed()}}}}
+    if(food.bites>=4&&food.k==='ice')iceDone();else if(food.bites>=4){const k=food.k,fav=k===cfg.fav;if(!food.own)tend('foodie',fav?1.8:1);a.food=clamp(a.food+(fav?28:20));a.joy=clamp(a.joy+(fav?10:3));bond(fav?3:1.5);hearts(fav?9:3);if(a.cross>0)soothe(fav?60:40);else say(fav?'My favourite!':'Yum!',1600);face('happy',1600);if(!a.poopAt)a.poopAt=t+rnd(15,70)*6e4;food=null;granted('snack',k);did('feed',2600);save();bar();if(!guiding())realFed()}}}}
   else if(sq){P.tx=P.x;idleAt=t+3000}
   else if(held())idleAt=t+4000;
   else if(hd&&favTick(a,t)){}
   else if(act&&act.k==='goto'){if(Math.abs(P.x-P.tx)<2)startUse(act.id)}
+  else if(act&&act.k==='pers'){if(Math.abs(P.x-P.tx)<2){const q=act;act=null;persGo(q.v,q.p,q.o)}}
+  else if(act&&act.k==='tap'){if(Math.abs(P.x-P.tx)<2){const f=act.then;act=null;idleAt=t+3000;f()}}
   else if(act&&act.k==='gaze'){if(Math.abs(P.x-P.tx)<2){face('look',300);if(++act.n>90){act=null;idleAt=t+2000}}}
   else if(act&&act.k==='hut'){if(Math.abs(P.x-P.tx)<2)moment('peep')}
   else if(act){if(act.k==='scratch'&&Math.abs(P.x-P.tx)<2&&Math.abs(P.y-poleY())<1){P.flip=-1;act.n=(act.n||0)+1;if(act.n%9===0)add('dot',(poleX()+8)/KX,P.y-24,rnd(-.4,.6),rnd(-.6,0),14,'#e3bf87');if(act.n===12)seen('scratch');if(act.n>70){act=null;A().joy=clamp(A().joy+2);face('happy',1200);idleAt=t+3000}}}
@@ -288,10 +292,10 @@ function tick(){ear();fr++;const t=now(),dt=Math.min(t-tl,1000),a=A();tl=t;pass(
   if((h>=23||h<8)&&t-touchAt>25000&&a.energy<95&&!TRY&&!guiding()){a.asleep=true;bar()}}
  if(mode==='bath'&&t>bathT)home();
  if(peek&&peek.wait&&t>peek.wait){peek.wait=0;P.tx=(L+R)/2;if(peek.n>=5)endPeek()}
- const sp=mode==='game'?3.4:mode==='peek'?3:food?1.4:.7,dx=P.tx-P.x,ty=hd&&act&&act.k==='scratch'?poleY():GY,dy=ty-P.y;if(hd&&Math.abs(dy)>.5&&!a.asleep)P.y+=Math.sign(dy)*Math.min(Math.abs(dy),UP?1:.7);else P.y=ty;const mv=Math.abs(dx)>sp&&!a.asleep&&mode!=='bath'&&mode!=='note';if(mv&&t-lastRub>600){P.x+=Math.sign(dx)*sp;P.flip=Math.sign(dx)}
+ const sp=mode==='game'?3.4:mode==='peek'?3:food?1.4:act&&act.k==='tap'?1.5:.7,dx=P.tx-P.x,ty=hd&&act&&act.k==='scratch'?poleY():GY,dy=ty-P.y;if(hd&&Math.abs(dy)>.5&&!a.asleep)P.y+=Math.sign(dy)*Math.min(Math.abs(dy),UP?1:.7);else P.y=ty;const mv=Math.abs(dx)>sp&&!a.asleep&&mode!=='bath'&&mode!=='note';if(mv&&t-lastRub>600){P.x+=Math.sign(dx)*sp;P.flip=Math.sign(dx)}
  const step=mv?1+(fr>>2)%2:0,low=NEEDS.find(k=>a[k]<30);
  let fc=a.asleep?'sleep':t<P.until?P.face:low&&mode==='home'?'sad':fr%70<3?'blink':'idle';if(mode==='bath'&&t-lastRub<400)fc='happy';
- if(game){if(t>game.next){game.next=t+rnd(380,650);game.items.push({x:rnd(L+8,R-8),y:UP?32:-8,v:(rnd(1.1,1.9)+game.score*.02)*(UP?1.7:1),k:Math.random()<.24?'drop':'heart'})}
+ if(game&&game.v2)catchTick();else if(game){if(t>game.next){game.next=t+rnd(380,650);game.items.push({x:rnd(L+8,R-8),y:UP?32:-8,v:(rnd(1.1,1.9)+game.score*.02)*(UP?1.7:1),k:Math.random()<.24?'drop':'heart'})}
   game.items=game.items.filter(i=>{i.y+=i.v;if(i.y>P.y-32&&i.y<P.y-8&&Math.abs(i.x-P.x)<15){if(i.k==='heart'){game.score++;hearts(1);face('happy',350);buzz(10)}else{game.score=Math.max(0,game.score-2);face('sad',600);buzz(35)}return false}return i.y<VH})}
  if(hd){hdScene(a,fc,mv,low,t);return}
  for(let i=0;i<a.poops;i++){art(g,'poop',poopX(i)-5,P.y-6);if(fr%24<12){rect('#7aa95c',poopX(i)-3,P.y-10,1,2);rect('#7aa95c',poopX(i)+3,P.y-11,1,2)}}
@@ -316,7 +320,7 @@ let squishAt=now()+(TRY?35000:rnd(6,14)*6e4),sqEl=null,sqT=0,sqF=0,sq=null;
 const SQ_SPOT=()=>UP?[HW/2+6,HH-52]:[117/183*HW,60/112*HH],SQ_BIG=()=>UP?2.95:2.95*HW/183;
 function squish(){if(sq||!hd||mode!=='home'||food||A().asleep||!A().born||!closeImg(A().sp,A().hat).complete)return;squishAt=now()+(TRY?90000:rnd(12,30)*6e4);act=null;mo=null;P.tx=P.x;P.y=GY;P.hop=0;P.flip=-1;$('bar').hidden=true;$('say').style.opacity=0;sayQ=[];sayT=0;sq={k:'in',n:0}}
 function squishDraw(o){const n=sq.n++,x0=K(P.x),y0=K(P.y),[X,Y]=SQ_SPOT(),big=SQ_BIG();g.fillStyle='rgba(90,30,50,.22)';
- const at=(k,cx,cy,pose,face,sy=1)=>{const c=el('canvas');c.width=c.height=96;hdPet(c.getContext('2d'),48,80,{...o,pose,face,flip:-1,fr:pose==='sit'?20:fr});const kk=kitOf(o.sp),hc=kk.hc||[32,26],hp=(kk.HDO||HDO)[pose][2],hx=48-kk.mid+hc[0]+hp[0],hy=80-61+hc[1]+hp[1],w=Math.round(96*k),h=Math.round(96*k*sy);g.drawImage(c,Math.round(cx-hx*k),Math.round(cy-hy*k*sy),w,h)};
+ const at=(k,cx,cy,pose,face,sy=1)=>{const c=el('canvas');c.width=96;c.height=128;hdPet(c.getContext('2d'),48,112,{...o,pose,face,flip:-1,fr:pose==='sit'?20:fr});const kk=kitOf(o.sp),hc=kk.hc||[32,26],hp=(kk.HDO||HDO)[pose][2],hx=48-kk.mid+hc[0]+hp[0],hy=112-61+hc[1]+hp[1],w=Math.round(96*k),h=Math.round(128*k*sy);g.drawImage(c,Math.round(cx-hx*k),Math.round(cy-hy*k*sy),w,h)};
  const home=[x0-4,y0-35],up=[x0-2,y0-32],sh=q=>{const w=Math.max(6,Math.round(22*q));g.fillRect(x0-w,y0-1,w*2,3)};
  if(sq.k==='in'){
   if(n<9){sh(1);at(1,...home,'sit',n<3?'blink':'look')}// notices you
@@ -329,7 +333,7 @@ function squishDraw(o){const n=sq.n++,x0=K(P.x),y0=K(P.y),[X,Y]=SQ_SPOT(),big=SQ
   else if(n<13){sh(1);if(n===10){buzz(20);for(let i=0;i<8;i++)add('dot',P.x+rnd(-12,12),P.y,rnd(-1,1),rnd(-.7,0),14,'#fff3e0')}at(1,home[0],home[1]+7,'sit','blink',.8)}
   else{sq=null;P.hop=5;face('happy',1500);if(mode==='home')bar();hdPet(g,x0,y0,{...o,pose:'sit',face:'happy',flip:-1,fr})}}}
 function squishGlass(){sq={k:'glass',n:0};const c=sqEl=el('canvas');c.width=183;c.height=UP?150:112;c.dataset.sp=A().sp;c.style.cssText=UP?`position:absolute;left:calc(var(--f)*${Math.round(HW/2)-111});bottom:0;width:calc(var(--f)*183);height:calc(var(--f)*150);z-index:4`:'position:absolute;left:0;top:0;width:100%;height:100%;z-index:4';seen('squish');
- c.onpointerdown=e=>{e.stopPropagation();touchAt=now();if(sqF>13&&sqF<52){sqF=52;hearts(8);A().joy=clamp(A().joy+5);bond(1);buzz(25)}};const l=document.querySelector('.lens');l?l.before(c):document.body.append(c);sqF=12;drawSquish()}
+ c.onpointerdown=e=>{e.stopPropagation();touched();if(sqF>13&&sqF<52){sqF=52;hearts(8);tend('cuddle',1.5);A().joy=clamp(A().joy+5);bond(1);buzz(25)}};const l=document.querySelector('.lens');l?l.before(c):document.body.append(c);sqF=12;drawSquish()}
 function drawSquish(){if(!sqEl)return;if(!running){stopSquish();return}if(sqF>=54){sqEl.remove();sqEl=null;sq={k:'out',n:0};return}
  const t=sqEl.getContext('2d'),a=A(),j=sqF-14,sl=j<5?0:j<6?1:j<12?2:j<13?3:j<20?4:j<21?5:j<28?6:j<29?7:8,p=sqF<52?'bigA_':'bigB_',[dx,dy]=sqF===12?[4,-1]:sqF===13?[0,0]:sqF<52?[0,sl]:[0,0];t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,183,150);const oy=UP?38:0,su=SUITS[a.hat];t.translate(0,oy);{const h=kit().close?150:112;t.drawImage(closeImg(a.sp,a.hat),...closeAt(a.sp,sqF),183,h,0,112-h,183,h)}if(kit().close){const[w,x,y]=kit().close.hat[sqF],n=kit().pre+'big'+w+'_';if(a.clean<45)hdPut(t,n+'dirty',x,y);if(a.form&&!su)hdPut(t,n+a.form,x,y);if(!su&&a.hat&&a.hat!=='none')hdPut(t,n+a.hat,x,y);if(sqF===12)buzz(35);sqF++;sqT=setTimeout(drawSquish,70);return}if(su)suitUp(t,p,a.hat,dx,dy,oy);else if(UP)earTips(t,oy);
  if(a.clean<45)hdPut(t,p+'dirty',dx,dy);if(a.form&&!su)hdPut(t,p+a.form,dx,dy);if(!su&&a.hat&&a.hat!=='none')hdPut(t,p+a.hat,dx,dy+(a.hat==='scarf'?9:0));
@@ -346,7 +350,11 @@ const MOM={hello:['Hello','Hatch the egg'],squish:['Cheek squish','Come back aft
 const FINDS={leaf:'a crisp leaf',button:'a blue button',shell:'a pink shell',feather:'a soft feather',acorn:'an acorn',bell:'a tiny bell'},MOOD={sparkle:'sweet',sunny:'silly',rascal:'grumpy'};
 let lastPose='',mo=null,fly=null,hide=null,belly=0,bellyT=0,flyAt=now()+rnd(40,90)*1000;
 const t0rub=(v,d)=>{const t=now(),k=t-bellyT>1600?0:v;bellyT=t;return k+d};
-function seen(k,quiet){const a=A();if(peeking||!isHD(a.sp)||a.mom[k])return;a.mom[k]=now();const n=Object.keys(a.mom).length;if(!quiet){say('New: '+MO()[k][0]+'  '+n+'/'+realAll(),3200);earn(5);confetti(16)}if(n===realAll()){earn(100);say('All '+n+' moments! +100 coins',5000);confetti(70);buzz(80)}save()}
+const watched=()=>now()-touchAt<30000;
+let missed=null;// a moment that went by without a touch: {k, id: its pet, on: what is playing}
+const playing=()=>sq||mo||act;
+function caughtIt(){const m=missed;missed=null;if(m&&m.on===playing()&&m.id===A().id&&!inYard())seen(m.k)}
+function seen(k,quiet){const a=A();if(peeking||!isHD(a.sp)||a.mom[k])return;if(!quiet&&!watched()){if(playing()&&!(missed&&missed.k===k)){missed={k,id:a.id,on:playing()};for(let i=0;i<6;i++)add('spark',P.x+rnd(-20,20),P.y-rnd(8,40),0,-.3,24,'#ffd45e')}return}a.mom[k]=now();const n=Object.keys(a.mom).length;if(!quiet){say('New: '+MO()[k][0]+(UP?'  '+n+'/'+realAll():''),3200);earn(5);confetti(16)}if(n===realAll()){earn(100);say('All '+n+' moments! +100 coins',5000);confetti(70);buzz(80)}save()}
 const cv2=(w,f)=>{const c=el('canvas');c.width=c.height=w;f(c.getContext('2d'));return c};
 const findCv=k=>cv2(30,t=>hdPut(t,'f_'+k,6,6));
 function momCv(k,dark){const h=A().hat,cat=A().sp==='midnight';return cv2(80,t=>{const o={sp:A().sp,coat:A().coat,size:A().stage,hat:dark?'none':h,fr:20,flip:-1,face:'idle'};
@@ -358,7 +366,7 @@ function photo(k){const c=el('canvas');c.width=88;c.height=108;const t=c.getCont
  if(k==='squish')hdPut(t,own('al_squish'),X,Y);else if(k==='peek')hdPut(t,own('peek3'),X+14,Y-6);else{hdPet(t,X+36+(REAL[k]&&REAL[k].dx|0),Y+61,{...o,hold:k==='find'?'leaf':'',pose:realPic(k)?realPic(k):HDS[kit().pre+'m_'+k]||!cat&&MOVES[k]?k:{catch:'reach',scratch:'scratch'}[k]||'sit',face:{catch:'happy',scratch:'look'}[k]||'idle'});if(k==='catch')hdPut(t,'fly0',X+58,Y+5)}
  t.restore();hdPut(t,'al_frame',X-6,Y-6);hdPut(t,'al_tape0',X-10,Y-10);hdPut(t,'al_tape1',X+54,Y-12);c.style.cssText='width:calc(var(--f)*88);height:calc(var(--f)*108);margin:0 auto calc(var(--f)*-23)';
  card(MO()[k][0],new Date(A().mom[k]).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}));const e=$('note');e.prepend(c);e.classList.add('photo');e.onclick=()=>{e.classList.remove('photo');home();menu('moments')}}
-function moment(k){const a=A();if(k==='peep'&&!HDS[kit().pre==='kitten_'?'peek0':kit().pre+'peek0'])k='wave';if(mo&&k!=='aim'||sq||a.asleep||!a.born||food||mode!=='home')return;act=null;P.tx=P.x;P.hop=0;if(k!=='wave')$('bar').hidden=$('bar').hidden;
+function moment(k){const a=A();if(k==='peep'&&!HDS[own('peek0')])k='wave';if(mo&&k!=='aim'||sq||a.asleep||!a.born||food||mode!=='home')return;act=null;P.tx=P.x;P.hop=0;if(k!=='wave')$('bar').hidden=$('bar').hidden;
  if(k==='laugh'){if(S.tut.feed)did('rub',6500);mo={k,p:'laugh',n:0};hearts(6);buzz(30);a.joy=clamp(a.joy+6);bond(2)}
  if(k==='zoom')mo={k,p:'zoom',n:0,d:P.x>(L+R)/2?1:-1,c:0};
  if(k==='aim')mo={k,p:'pounce',n:0,x:P.x,go:0};
@@ -368,20 +376,22 @@ function moment(k){const a=A();if(k==='peep'&&!HDS[kit().pre==='kitten_'?'peek0'
  if(k==='catch'&&fly){mo={k,p:drawnPose(a.sp,'catch')?'catch':'reach',f:'happy',n:0,fx:fly.x};fly=null}
  if(mo)idleAt=now()+4000}
 // Runs the moment for one step. Returns true while the normal room life should wait.
-function moTick(a,t){const n=mo.n++,k=mo.k;if(k!=='meet')mo.dx=mo.dy=0;mo.sy=0;
+function moTick(a,t){const n=mo.n++,k=mo.k;if(k!=='use')P.y+=clamp(GY-P.y,-2,2);if(k!=='meet')mo.dx=mo.dy=0;mo.sy=0;
  if(k==='meet'){if(favStep(a,t))done();return!mo}
  if(k==='use'){useTick(a,n);return!mo}if(k==='caught'){if(n>70)done();return!mo}if(k==='fixed'){if(n===6)hearts(3);if(n>44)done();return!mo}
- if(REAL[k])realStep(n,k,a);
+ if(k==='grow'){growStep();return}if(k==='pers')persStep(n,a);
+ else if(SHOW[k])showStep(n,k,a);
+ else if(REAL[k])realStep(n,k,a);
  else if(k==='laugh'){mo.dx=n%4<2?1:0;mo.dy=n%8<4?0:-1;if(n%7===0)hearts(1);if(n===6)seen('laugh');if(n>56)done()}
  else if(k==='zoom'){P.flip=mo.d;P.x+=mo.d*6.2;mo.dy=[0,-2,-4,-2][n>>1&3];if(n%3===0)add('dot',P.x-mo.d*14,P.y-1,-mo.d*rnd(.2,.8),rnd(-.5,0),12,'#fff3e0');if(n===5)seen('zoom');
   if(P.x<L-34||P.x>R+34){mo.d*=-1;mo.c++;buzz(8)}if(mo.c>=3&&Math.abs(P.x-(L+R)/2)<5){P.x=P.tx=(L+R)/2;P.hop=5;a.joy=clamp(a.joy+4);a.energy=clamp(a.energy-3,5);done();face('happy',1200)}}
- else if(k==='aim'){mo.x=clamp(mo.x,L+14,R-14);mo.dx=n%6<3?1:-1;if(down)P.flip=mo.x>P.x?1:-1;if(mo.go||!down||n>70){mo={k:'leap',p:'zoom',n:0,x0:P.x,x1:mo.x};buzz(15)}}
+ else if(k==='aim'){mo.x=clamp(mo.x,L+14,R-14);mo.dx=n%6<3?1:-1;if(down)P.flip=mo.x>P.x?1:-1;if(mo.go||!down||n>70){tend('rascal',1);mo={k:'leap',p:'zoom',n:0,x0:P.x,x1:mo.x};buzz(15)}}
  else if(k==='leap'){const q=Math.min(1,n/9);P.x=P.tx=mo.x0+(mo.x1-mo.x0)*q;P.hop=Math.sin(q*Math.PI)*12;if(q>=1){P.hop=0;for(let i=0;i<7;i++)add('dot',P.x+rnd(-12,12),P.y,rnd(-1,1),rnd(-.7,0),14,'#fff3e0');a.joy=clamp(a.joy+3);bond(1);done();face('happy',900);seen('pounce')}}
  else if(k==='melt'){mo.sy=n<6?1.06-n*.015:n%50<25?1:.97;if(n===20)seen('melt');if(n>260)done()}
  else if(k==='shiver'){mo.dx=n%2;breath(P.x+P.flip*15,P.y-19,P.flip*.6);if(n>60)done()}
  else if(k==='hiss'){P.hop=n<4?3:0;if(n>22)done()}
  else if(k==='wave'){mo.dy=n%8<4?0:-1;if(n===8)seen('wave');if(n>70)done()}
- else if(k==='catch'){if(n<3)P.hop=10;P.hop=Math.max(0,P.hop-.8);P.x+=clamp(mo.fx-P.x,-2.5,2.5);P.x=clamp(P.x,L+22,R-22);P.tx=P.x;P.flip=-1;if(n===4){a.joy=clamp(a.joy+5);bond(1);hearts(4);buzz(20);seen('catch')}if(n>40){fly={x:P.x+16,y:P.y-34,v:1.4,n:0,out:1};done()}}
+ else if(k==='catch'){if(n<3)P.hop=10;P.hop=Math.max(0,P.hop-.8);P.x+=clamp(mo.fx-P.x,-2.5,2.5);P.x=clamp(P.x,L+22,R-22);P.tx=P.x;P.flip=-1;if(n===4){tend('rascal',1.5);a.joy=clamp(a.joy+5);bond(1);hearts(4);buzz(20);seen('catch')}if(n>40){fly={x:P.x+16,y:P.y-34,v:1.4,n:0,out:1};done()}}
  else if(k==='peep'){const w=a.hat!=='none';mo.i=n<14?0:n<18?1:n<40?0:n<44?1:n<80?0:n<110||w?2:n<150?3:0;if(n>165)peepOut(0)}
  if(t-touchAt>6e5&&k!=='melt')done();return!mo}
 const done=()=>{mo=null;idleAt=now()+rnd(2500,5000);if(mode==='home')bar()};
@@ -389,9 +399,9 @@ const held=()=>letter&&letter.k==='find'?letter.v:'';
 function peepOut(hit){mo=null;P.x=P.tx=clamp((SP.tree[0]+10)/KX,L+20,R-18);P.hop=9;P.flip=-1;idleAt=now()+4000;for(let i=0;i<8;i++)add('dot',P.x+rnd(-10,10),P.y,rnd(-.8,.8),rnd(-.6,0),13,'#fff3e0');if(hit){face('happy',1800);hearts(6);say('Boo!',1100);buzz(25);bond(1);seen('peek')}bar()}
 function moDraw(x,y){if(mo.k==='catch'){const f=fr>>1&1;hdPut(g,'fly'+f,x+22+(f?0:0),y-56)}if(mo.k==='leap'&&mo.n>7)return}
 // What the kitten does when nobody asks for anything. Its character decides what happens most.
-function idle(a,t){if(Math.abs(P.y-GY)>.5)return false;const r=Math.random(),c=a.form,h=new Date().getHours();if(a.cross>0){if(r<.6){P.tx=P.x;return true}return false}
+function idle(a,t){if(Math.abs(P.y-GY)>.5)return false;const r=Math.random(),c='',h=new Date().getHours();if(a.cross>0){if(r<.6){P.tx=P.x;return true}return false}
  let p=.18;if(r<p&&!a.mess.includes('pole')&&!taken('scratch')){act={k:'scratch'};P.tx=(poleX()+(kit().hug||31))/KX;return true}
- if(letter||S.want||fly)return false;if(itemIdle(a)||wxIdle(a)||realIdle(a))return true;
+ if(letter||S.want||fly)return false;if(persIdle(a,now()))return true;if(itemIdle(a)||wxIdle(a)||realIdle(a))return true;
  p+=a.energy>75?(c==='sunny'?.14:.06):0;if(r<p){moment('zoom');return true}
  p+=.06;if(r<p&&!taken('climb')){act={k:'hut'};P.tx=clamp((SP.tree[0]+12)/KX,L+20,R-16);return true}
  p+=a.energy<45||h>=13&&h<16?.14:.02;if(r<p){moment('melt');return true}
@@ -418,22 +428,108 @@ function tidy(p){const a=A();for(const k of[...a.mess].reverse()){const[w,h]=MSI
   if(a.mess.length)say(pick(['All better.','Tidy!','One less.']),1100);else{say('Good as new!',2000);bond(3);confetti(30)}soothe(6);save();return true}return false}
 // ---- peekaboo: watch where the ears go, then tap that spot
 const SPOTS=()=>[[SP.win[0]+37,SP.win[1]+58],UP?treeTop()||[SP.tree[0]+32,SP.tree[1]+13]:treeTop()||[SP.tree[0]+22,SP.tree[1]+62],[SP.rug[0]+54,SP.rug[1]+5]];
-function startHide(){if(tired())return;home();mode='hide';bar();mo=fly=null;hide={n:0,win:0,seq:[],i:0,t:0,ph:'go',ok:0};sayQ=[];sayT=0;say('Watch where I hide!',1500)}
-function hideTick(){const q=hide;q.t++;if(q.ph==='go'&&q.t>(q.n?8:28)){q.seq=[];for(let i=0;i<1+Math.min(3,q.n);i++)q.seq.push(pick([0,1,2].filter(v=>v!==q.seq[i-1])));q.i=0;q.t=0;q.ph='show'}
- else if(q.ph==='show'){const len=Math.max(9,17-q.n*2);if(q.t>len+4){q.t=0;if(++q.i>=q.seq.length){q.ph='ask';sayQ=[];sayT=0;say('Where am I?',1400)}}}
- else if(q.ph==='boo'&&q.t>26){q.t=0;q.n++;if(q.n>=5){const w=q.win;hide=null;home();P.x=P.tx=(L+R)/2;P.hop=6;played(w);const c=FURN.pay(S,w*3,dayKey());if(c)earn(c);say('Found me '+w+' of 5! +'+c+' coins',2800);face(w>2?'happy':'idle',1500);granted('peek');save();return}q.ph='go'}}
-function hideTap(p){const q=hide;if(!q||q.ph!=='ask')return;const at=q.seq[q.seq.length-1],S0=SPOTS();let b=0,bd=1e9;S0.forEach(([x,y],i)=>{const d=Math.hypot(fx(p)-x,fy(p)-y+12);if(d<bd){bd=d;b=i}});q.ok=b===at;q.ph='boo';q.t=0;sayQ=[];sayT=0;
- if(q.ok){q.win++;S.st.peek++;say('Boo!',900);buzz(25);hearts(5,S0[at][0]/KX,S0[at][1]/KX-10);seen('peek')}else{say('Over here!',900);buzz(8)}}
-// Ears and eyes above an edge: spot 0 is the window sill, 1 the bed on top of the tree, 2 the rug
-function peepDraw(i,up,f){const[x,y]=SPOTS()[i],a=A(),h=Math.round(34*up);if(h<2)return;g.save();g.beginPath();g.rect(x-40,y-70,80,70);g.clip();if(!HDS[kit().pre+'h_'+f]){hdPet(g,x,y-h+48,{sp:a.sp,coat:a.coat,size:a.stage,hat:a.hat,face:f,flip:-1,fr:20});g.restore();if(i===2){g.fillStyle='#4a2b33';g.fillRect(x-24,y-1,48,1);g.fillStyle='#f7a7a0';g.fillRect(x-23,y,46,2)}return}const su=SUITS[a.hat]?a.hat+'_':'',yy=y-h-6;hdPut(g,kit().pre+su+'h_'+f,x-kit().mid+4,yy);if(!su&&a.hat!=='none'&&a.hat!=='scarf')hdPut(g,kit().pre+a.hat,x-kit().mid+4,yy);g.restore();
- if(i===2){g.fillStyle='#4a2b33';g.fillRect(x-24,y-1,48,1);g.fillStyle='#f7a7a0';g.fillRect(x-23,y,46,2)}}
-function hideDraw(){const q=hide;if(!q)return;const len=Math.max(9,17-q.n*2);if(q.ph==='show'&&q.i<q.seq.length){const k=q.t,up=Math.min(1,k/3,Math.max(0,(len-k)/3));peepDraw(q.seq[q.i],up*.72,'look')}
- if(q.ph==='boo')peepDraw(q.seq[q.seq.length-1],Math.min(1,q.t/3),q.ok?'happy':'idle');
- if(q.ph==='ask')for(const[x,y]of SPOTS()){const b=fr%16<8?0:1;rect('#4a2b33',x-7,y-24-b,14,14);rect('#fff6e6',x-6,y-23-b,12,12);rect('#f0506a',x-1,y-21-b,3,5);rect('#f0506a',x-1,y-14-b,3,2)}
+// ---- mini games, second version: Catch and Peekaboo with levels, paws and a result card. For the detailed pets only.
+// S.mg {catch|peek: {lv: level she plays, max: highest open level, best: record}}. Everything counts in steps of the loop (20 a second).
+const MG={LAST:9,PAY:[2,5,9,13],UP:5,STEPS:600,SHOWER:140,
+ // points for 1, 2 and 3 paws in Catch, per level; the last one goes on
+ GOAL:[[50,90,130],[50,95,140],[45,75,105],[45,75,105],[45,80,115]],
+ // how many places to remember, round by round; two levels further is one more
+ ROUNDS:[1,2,2,3,3,4],WINS:[2,4,6]};
+const mgOf=k=>{if(!S.mg){S.mg={};S.best=0}return S.mg[k]=S.mg[k]||{lv:1,max:1,best:0}};
+const mgGoal=lv=>MG.GOAL[Math.min(lv,MG.GOAL.length)-1],mgPaws=(n,q)=>q.filter(v=>n>=v).length;
+const mgBtn=(t,k,f)=>{const b=btn(t,f);b.querySelector('b').append(el('small','','Level '+mgOf(k).lv));b.classList.add('mg');return b};
+const mgPaw=(x,y,on,t=g)=>{const c=on?'#f0506a':'#d9bcc6',r=(...q)=>rect(c,...q,t);r(x+1,y+4,6,3);r(x+2,y+3,4,5);r(x,y+1,2,2);r(x+3,y,2,2);r(x+6,y+1,2,2)};
+// The end of a game: paws, points, coins, and straight on to the next one. cut: stopped halfway, which pays nothing without a paw
+function mgEnd(k,score,paws,line,cut){const m=mgOf(k),lv=m.lv,best=score>m.best,w=S.want&&S.want.k===k,c=FURN.pay(S,cut&&!paws?0:MG.PAY[paws],dayKey());let up=0;m.best=Math.max(m.best,score);
+ if(paws>=2&&lv<MG.LAST){m.lv=lv+1;if(m.lv>m.max){m.max=m.lv;up=MG.UP}}
+ game=hide=null;home();P.x=P.tx=clamp(P.x,L+24,R-22);P.y=GY;P.hop=0;played(k==='catch'?Math.min(18,score/5):score);earn(c+up);granted(k);checkEggs();
+ const again=k==='catch'?startGame:startHide,bs=[['Done',()=>{home();face('happy',1600);hearts(4)}]];if(!paws&&lv>1)bs.push(['Easier',()=>{m.lv=lv-1;again()}]);bs.push([m.lv>lv?'Next':'Again',again]);
+ card(line,(up?'Level '+m.lv+' open! ':k!=='catch'?'':best&&score?'New record! ':'Record '+m.best+'. ')+'+'+(c+up)+' coins'+(w?'. Wish granted!':''),bs);
+ const e=$('note'),v=el('canvas');v.width=34;v.height=12;v.className='paws';for(let i=0;i<3;i++)mgPaw(i*12+1,i===1?0:2,i<paws,v.getContext('2d'));e.prepend(el('small','lv',k==='catch'?'Catch, level '+lv:'Peekaboo, level '+lv),v);e.classList.add('mg');noteBack=home;
+ topBar();if(up||best&&score&&k==='catch')confetti(40);if(k==='peek')tuneOf([up?'best':'good']);buzz(30);save()}
+const mgHud=(w,up)=>{const y=up&&UP?26:HH-(UP?28:19),x=UP?HL+HR-w>>1:HR-w;rect('#3b2540',x+1,y-1,w-2,16);rect('#3b2540',x,y,w,14);rect('#fff6e6',x+1,y,w-2,14);return[x,y]};
+
+// ---- Catch. Drag to run, tap to jump. Hearts in a row make every heart worth more, a splash takes that away.
+function catchGo(){if(tired())return;stir();home();const lv=mgOf('catch').lv;mode='game';mo=fly=null;food=null;P.y=GY;bar();sayQ=[];sayT=0;
+ game={v2:1,lv,score:0,n:0,items:[],q:[],at:22,u:.5,chain:0,wet:0,fly:null,flyAt:lv>1?90:1e9,cloud:lv>2?{x:rnd(L+20,R-20),tx:(L+R)/2,n:0}:null,wind:0,windAt:lv>3?150:1e9,dir:1,got:0,pop:0};
+ say(['Drag me to the hearts!','Tap to jump for butterflies!','Careful, a rain cloud!','Hold on, it is windy!'][lv-1]||'Level '+lv+'!',1700)}
+const mgMult=()=>1+Math.min(3,game.chain/6|0);
+const mgTop=()=>UP?44:-6,mgFall=()=>Math.max(30,50-game.lv*2.5);
+// Little figures of falling things. Everything in a figure can be caught by running, except a pair: there she has to choose.
+function mgFigure(){const q=game,G=Math.max(7,11-q.lv*.5),add2=(d,u,k,o)=>q.q.push({at:q.at+Math.round(d),u:clamp(u,0,1),k,o}),r=Math.random(),u=q.u;let end=0,e=u;
+ const far=u<.5?1:-1;
+ if(r<.3){const m=4+(Math.random()*3|0),st=Math.min(.17,(far>0?1-u:u)/m+.04);for(let i=0;i<m;i++){e=clamp(u+far*st*(i+1),0,1);add2(i*G,e,'heart')}end=(m-1)*G}
+ else if(r<.52){const c=clamp(u+far*.2,.25,.75);for(let i=0;i<5;i++){e=c+(i%2?-.2:.2)*far;add2(i*G*1.35,e,'heart')}end=4*G*1.35}
+ else if(r<.72){e=clamp(u+far*rnd(.15,.35),.3,.7);add2(6,e-.27,'drop');add2(6,e+.27,'drop');add2(8,e,'heart');add2(8+G*.8,e,'heart');end=8+G}
+ else if(r<.86){e=clamp(u+far*rnd(.1,.3),.1,.9);add2(4,e,'drop');add2(4+G*1.5,e,'heart');add2(4+G*2.3,e,'heart');add2(4+G*1.5,e-far*.4,'drop');end=4+G*2.3}
+ else{const s=clamp(u+far*.45,.05,.95),h=clamp(u-far*.4,.05,.95);add2(4,h,'heart',1);add2(8,h,'heart',1);add2(8,s,'star',1);e=.5;end=16}
+ q.u=clamp(e,0,1);q.at+=Math.round(end+G*1.5)}
+function catchTick(){const q=game,n=++q.n,W0=L+12,W1=R-12,X=u=>W0+(W1-W0)*u,top=mgTop(),v=(P.y-20-top)/mgFall(),end=MG.STEPS-MG.SHOWER,drop=(x,y,k,o)=>q.items.push({x,y,k,o});
+ if(q.wet>0)q.wet--;if(q.pop>0)q.pop--;
+ while(q.at<n+30&&q.at<end-10)mgFigure();
+ q.q=q.q.filter(i=>i.at>n||(drop(X(i.u),top,i.k,i.o),false));
+ if(n===end+24){sayQ=[];sayT=0;say('Heart shower!',1500);buzz(30)}
+ if(n>end+24&&n<MG.STEPS-34&&n%4===0)drop(X(Math.random()),top,'heart',1);
+ // the butterfly from level 2 on: only a jump reaches it
+ if(!q.fly&&n>q.flyAt&&n<end){const d=Math.random()<.5?1:-1;q.fly={x:d>0?L-6:R+6,d,n:0}}
+ if(q.fly){const f=q.fly;f.n++;f.x+=f.d*(.8+q.lv*.04);f.y=P.y-57+Math.sin(f.n*.2)*3;if(P.hop>2.5&&Math.abs(f.x-P.x)<17){catchGet(5,f.x,f.y);for(let i=0;i<8;i++)add('spark',f.x+rnd(-8,8),f.y+rnd(-6,6),rnd(-.4,.4),rnd(-.5,.1),18,'#ffd45e');q.fly=null;q.flyAt=n+rnd(90,150)}else if(f.x<L-10||f.x>R+10){q.fly=null;q.flyAt=n+rnd(90,150)}}
+ // the grumpy cloud from level 3 on
+ const c=q.cloud;if(c){c.n++;if(c.n%80===1&&n<end)c.tx=rnd(L+20,R-20);if(n>=end)c.tx=R+60;c.x+=clamp(c.tx-c.x,-.9,.9);c.wet=c.n>40&&c.n%80>28&&n<end;if(c.wet&&c.n%7===0)drop(c.x+rnd(-11,11),top+12,'drop')}
+ // wind from level 4 on: leaves first, then everything drifts
+ if(n===Math.round(q.windAt)&&n<end-70){q.wind=75;q.dir=Math.random()<.5?1:-1}
+ if(q.wind>0){if(q.wind%2)add('leaf',q.dir>0?L-4:R+4,rnd(top+6,P.y-14),q.dir*rnd(2.2,3.2),rnd(-.1,.4),44,pick(['#6cba7c','#e3a24f','#d9694a']));if(--q.wind===0)q.windAt=n+rnd(110,160)}
+ const blow=q.wind>0&&q.wind<52?q.dir*.55:0;
+ q.items=q.items.filter(i=>{i.y+=v*(i.k==='star'?1.15:1);i.x=clamp(i.x+blow,L+6,R-6);if(i.y>P.y-36-P.hop&&i.y<P.y-6&&Math.abs(i.x-P.x)<14){if(i.k==='drop'){if(q.wet<=0){q.chain=0;q.wet=16;face('sad',700);buzz(35);for(let j=0;j<8;j++)add('drop',i.x+rnd(-6,6),i.y,rnd(-.9,.9),rnd(-1.1,-.3),12)}}else catchGet(i.k==='star'?5:1,i.x,i.y);return false}
+  if(i.y>P.y+4){if(i.k==='heart'&&!i.o&&!blow&&!(c&&c.wet&&Math.abs(c.x-i.x)<26))q.chain-=q.chain%6;return false}return true});
+ if(n>=MG.STEPS)catchEnd()}
+function catchGet(p,x,y){const q=game,m=mgMult();q.chain++;q.got++;q.score+=p*m;S.st.caught++;if(P.hop<=2)face('happy',350);buzz(10);hearts(p>1?4:1,x,y);if(mgMult()>m){q.pop=14;hearts(4)}}
+function catchTap(p){if(P.hop>0||game.wet>0)return;P.tx=clamp(p.x,L+10,R-10);P.hop=11;face('happy',650);cry(A(),'jump',.7,1)}
+function catchEnd(){const q=game;if(!q)return;const p=mgPaws(q.score,mgGoal(q.lv)),old=mgOf('catch').best;S.best=Math.max(S.best,q.score);mgEnd('catch',q.score,p,q.score+' points!',q.n<MG.STEPS)}
+// A small grey cloud in a bad mood
+function mgCloud(x,y,wet){const b=[[-13,3,7],[-4,-3,9],[7,-1,8],[14,4,6]],blob=(c,o)=>{for(const[a,d,r]of b)for(let j=-r-o;j<=r+o;j++){const w=Math.round(Math.sqrt((r+o+.4)**2-j*j));if(y+d+j<=y+9+o)rect(c,x+a-w,y+d+j,w*2,1)}};blob('#4a4359',1);blob(wet?'#9aa3b8':'#c3cad8',0);
+ const e='#3b2540';rect(e,x-7,y+1,3,3);rect(e,x+4,y+1,3,3);rect('#fff',x-7,y+1,1,1);rect('#fff',x+4,y+1,1,1);if(wet){rect(e,x-8,y-2,3,1);rect(e,x-6,y-1,2,1);rect(e,x+5,y-2,3,1);rect(e,x+4,y-1,2,1);rect(e,x-2,y+5,4,1);rect(e,x-3,y+6,1,1);rect(e,x+2,y+6,1,1)}else rect(e,x-2,y+5,4,1);rect('#f2a7b4',x-11,y+4,3,2);rect('#f2a7b4',x+8,y+4,3,2)}
+function catchDraw(){const q=game;if(!q)return;const put=(n,X,Y)=>hdPut(g,n,X-9,Y),m=mgMult();
+ for(const i of q.items){if(i.k==='star'&&fr%4===0)add('spark',i.x+rnd(-5,5),i.y,0,-.1,10,'#ffe27a');put(i.k,K(i.x),K(i.y))}
+ if(q.cloud)mgCloud(K(q.cloud.x),K(mgTop()+(UP?6:16)),q.cloud.wet);
+ if(q.fly)hdPut(g,'fly'+(q.n>>1&1),K(q.fly.x)-5,K(q.fly.y)-4);
+ const G=mgGoal(q.lv),w=UP?HR-HL-10:HR-HL,[x,y]=mgHud(w),bx=x+3,bw=w-32,f=v=>Math.round(bw*Math.min(1,v/G[2]));
+ rect('#ffdfe5',bx,y+3,bw,8);rect('#ff9fb0',bx,y+3,f(q.score),8);G.forEach((v,i)=>mgPaw(bx+f(v)-(i===2?9:4),y+3,q.score>=v));digits(g,String(q.score),bx+2,y+4,1,'#3b2540');
+ rect('#3b2540',bx,y+12,Math.round(bw*Math.max(0,1-q.n/MG.STEPS)),1);
+ const o=q.pop>0?q.pop%4<2?'#ffd45e':'#fff6e6':['#fff6e6','#ffe3ea','#ffc4cf','#ffd45e'][m-1],mx=x+w-27;rect('#3b2540',mx,y,1,14);rect(o,mx+1,y,25,14);const c='#3b2540';for(let i=0;i<5;i++){rect(c,mx+4+i,y+3+i,1,1);rect(c,mx+8-i,y+3+i,1,1)}digits(g,String(m),mx+12,y+1,2,c);if(m<4)for(let i=0;i<6;i++)rect(i<q.chain%6?'#f0506a':'#d9bcc6',mx+2+i*4,y+12,3,1)}
+
+// ---- Peekaboo. Watch where the pet pops up, then tap the places in the same order.
+// Level 2 adds the edge of the screen, level 3 the scratching post and a ball of yarn that is not the pet, level 4 the dark.
+const MSPOT=()=>{const s=SPOTS().map(([x,y],i)=>({x,y,mx:i===0&&UP?x-15:x,my:y-17}));s.push({x:HL+30,y:HH,mx:HL+30,my:HH-17});if(!taken('scratch')&&!A().mess.includes('pole')){const x=SP.pole[0]+(UP?24:22),y=SP.pole[1]+3;s.push({x,y,mx:x-4,my:y-15})}return s};
+const hideLen=()=>Math.max(8,17-hide.lv);
+function startHide(){if(tired())return;home();const lv=mgOf('peek').lv;mode='hide';bar();mo=fly=null;food=null;hide={v2:1,lv,n:0,res:[],seq:[],i:0,t:0,ph:'go',ok:0,at:0,to:0,dark:0,spots:MSPOT().slice(0,2+lv).map((s,i)=>i)};sayQ=[];sayT=0;say(['Watch where I hide!','Look, a new place!','The yarn is not me!','Who turned off the light?'][lv-1]||'Level '+lv+'!',1900)}
+const hideReal=()=>hide.seq.filter(q=>!q.no);
+function hideTick(){const q=hide;q.t++;
+ if(q.ph==='go'&&q.t>(q.n?8:40)){const m=MG.ROUNDS[q.n]+(q.lv-1>>1);q.seq=[];for(let i=0;i<m;i++){const l=q.seq[q.seq.length-1];q.seq.push({at:pick(q.spots.filter(v=>!l||v!==l.at))})}
+   q.dark=q.lv>3&&q.n%2===1?1:0;if(q.lv>2&&!q.dark&&q.n>0){const i=1+(Math.random()*m|0),a=q.seq[i-1],b=q.seq[i];q.seq.splice(i,0,{no:1,at:pick(q.spots.filter(v=>v!==a.at&&!(b&&b.at===v)))})}
+   q.i=0;q.to=0;q.t=0;q.ph='show';hidePop()}
+ else if(q.ph==='show'){if(q.t>hideLen()+4){q.t=0;if(++q.i>=q.seq.length){q.ph='ask';sayQ=[];sayT=0;say(hideReal().length>1?'Tap them in order!':'Where am I?',1400)}else hidePop()}}
+ else if(q.ph==='hit'&&q.t>7){q.t=0;q.ph='ask'}
+ else if(q.ph==='boo'&&q.t>(q.ok?24:34)){q.t=0;q.n++;if(q.n>=MG.ROUNDS.length){const w=q.res.filter(v=>v).length;P.x=P.tx=(L+R)/2;mgEnd('peek',w,mgPaws(w,MG.WINS),'Found me '+w+' of '+q.n+'!');return}q.ph='go'}}
+const hidePop=()=>{const s=hide.seq[hide.i];snd(s.no?'bounce':'pop',{r:[.85,1,1.18,.7,1.35][s.at]||1,g:.7})};
+function hideTap(p){const q=hide;if(!q||q.ph!=='ask'&&q.ph!=='hit')return;const Z=MSPOT();let b=-1,bd=44;for(const i of q.spots){const d=Math.hypot(fx(p)-Z[i].mx,fy(p)-Z[i].my);if(d<bd){bd=d;b=i}}if(b<0)return;
+ const R0=hideReal(),at=R0[q.to].at,s=Z[at];q.at=at;q.t=0;sayQ=[];sayT=0;
+ if(b!==at){q.ok=0;q.ph='boo';q.res.push(0);say(R0.length>1?'I was here!':'Over here!',1100);buzz(8);snd('plop');return}
+ hearts(2,s.x/KX,s.y/KX-10);buzz(12);if(++q.to<R0.length){q.ph='hit';snd('pop',{r:[.85,1,1.18,.7,1.35][at],g:.8});return}
+ q.ok=1;q.ph='boo';q.res.push(1);S.st.peek++;say('Boo!',900);buzz(25);hearts(4,s.x/KX,s.y/KX-10);cry(A(),'hi',1,3);seen('peek')}
+// Head and shoulders above an edge
+function peepDraw(i,up,f){const{x,y}=MSPOT()[i],a=A(),h=Math.round(34*up);if(h<2)return;const body=()=>{if(!HDS[kit().pre+'h_'+f]){hdPet(g,x,y-h+48,{sp:a.sp,coat:a.coat,size:a.stage,hat:a.hat,face:f,flip:-1,fr:20});return}const su=SUITS[a.hat]?a.hat+'_':'',yy=y-h-6;hdPut(g,kit().pre+su+'h_'+f,x-kit().mid+4,yy);if(!su&&a.hat!=='none'&&a.hat!=='scarf')hdPut(g,kit().pre+a.hat,x-kit().mid+4,yy)};
+ g.save();g.beginPath();g.rect(x-40,y-70,80,70);g.clip();body();g.restore();if(i===2){rect('#4a2b33',x-24,y-1,48,1);rect('#f7a7a0',x-23,y,46,2)}
+ return()=>{g.save();g.beginPath();for(const[ex,ey,ew,eh]of[[-12,18,6,9],[-13,19,8,7],[6,17,6,9],[5,18,8,7]])g.rect(x+ex,Math.min(y,y-h+ey),ew,Math.max(0,Math.min(eh,h-ey)));g.clip();body();g.restore()}}
+function hideDraw(){const q=hide;if(!q)return;const len=hideLen(),Z=MSPOT(),up=k=>Math.min(1,k/3,Math.max(0,(len-k)/3));let eyes=null;
+ if(q.ph==='show'){const s=q.seq[q.i];if(s.no){const{x,y}=Z[s.at],h=Math.round(20*up(q.t));if(h>1){g.save();g.beginPath();g.rect(x-20,y-40,40,40);g.clip();hdPut(g,own('yarn'),x-9,y-h);g.restore()}}else eyes=peepDraw(s.at,up(q.t)*.8,'look')}
+ if(q.ph==='boo'||q.ph==='hit')eyes=peepDraw(q.at,Math.min(1,q.t/3+.3),q.ph==='hit'||q.ok?'happy':'idle');
+ if(q.dark&&q.ph!=='boo'){g.fillStyle='rgba(20,16,50,.86)';g.fillRect(0,0,HW,HH);if(q.ph==='show'&&eyes)eyes()}
+ if(q.ph==='ask'||q.ph==='hit')for(const i of q.spots){if(q.ph==='hit'&&i===q.at)continue;const{mx,my}=Z[i],b=(fr+i*3)%16<8?0:1,x=mx-8,y=my-8-b;rect('#4a2b33',x+1,y,14,16);rect('#4a2b33',x,y+1,16,14);rect('#fff6e6',x+1,y+1,14,14);mgPaw(x+4,y+4,1)}
+ const n=MG.ROUNDS.length,[x,y]=mgHud(n*12+6,1);for(let i=0;i<n;i++){const X=x+4+i*12;if(i<q.res.length)q.res[i]?mgPaw(X+1,y+3,1):(rect('#8a6a78',X+2,y+6,6,2));else{const c=i===q.res.length?'#f0506a':'#d9bcc6';rect(c,X+3,y+5,4,4);rect('#fff6e6',X+4,y+6,2,2)}}
  hideTick()}
 // ---- the front screen: name, coins and the player's settings
 let topKey='';
-function topBar(){rooms();let e=$('top');if(!UP){if(e)e.remove();topKey='';return}const a=A(),k=[a.name,a.sp,S.coins,S.place,a.born?a.ask?2:1:0,innerWidth,mode].join();if(e&&k===topKey)return;topKey=k;if(!e){e=el('div');e.id='top';document.body.append(e)}e.textContent='';e.hidden=mode==='menu'||mode==='game';
+function topBar(){rooms();let e=$('top');if(!UP){if(e)e.remove();topKey='';return}const a=A(),k=[a.name,a.sp,S.coins,S.place,a.born?a.ask?2:1:0,innerWidth,mode].join();if(e&&k===topKey)return;topKey=k;if(!e){e=el('div');e.id='top';document.body.append(e)}e.textContent='';e.hidden=mode==='menu'||mode==='game'||mode==='hide';
  const pic=n=>{const q=hdImg(n),c=el('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').drawImage(q.c,0,0);c.style.cssText=`width:calc(var(--f)*${q.w});height:calc(var(--f)*${q.h})`;return c};
  const cog=btn(pic('u_cog'),settings,'Settings');cog.className='cog';e.append(cog);
  const yd1=inYard(),n=btn(pic(yd1?'u_tree':kit().face),()=>{if(yd1)menu('pals');else if(a.born)menu('moments')},yd1?'Garden':a.name);n.className='name';n.append(el('b','',yd1?'Garden':a.born?a.ask?'???':a.name:'An egg'));if((isHD(a.sp)||yd1)&&mode!=='house')e.append(n);
@@ -441,14 +537,14 @@ function topBar(){rooms();let e=$('top');if(!UP){if(e)e.remove();topKey='';retur
 function settings(msg){sayQ=[];sayT=0;$('say').style.opacity=0;mode='menu';touchAt=now();$('bar').hidden=$('tray').hidden=true;topBar();const m=$('menu');m.hidden=false;m.className='set';m.textContent='';let s={};try{if(N&&N.status)s=JSON.parse(N.status())}catch(e){}
  const h=el('div','tabs');h.append(el('h2','','Settings'),btn('X',home,'Close'));m.append(h);const row=(t,d,b,f,on)=>{const r=el('div','line'),x=el('div');x.append(el('b','',t));if(d)x.append(el('small','',d));r.append(x);if(b){const q=btn(b,f);if(on)q.className='on';r.append(q)}m.append(r);return r};
  if(!N||!N.status){row('Back screen','Only in the app on the phone');moreSettings(row,m)}
- else{row('On the back screen',s.rear?(s.on?A().name+' lives on the back too':'Turn it on, then turn the phone over'):'This phone has no back screen',s.rear?(s.on?'On':'Off'):'',()=>{N.show(!s.on);setTimeout(settings,600)},s.on);
+ else{row('On the back screen',s.rear?(s.on?A().name+' lives on the back too':'Turn it on, then turn the phone over'):'This phone has no back screen',s.rear?(s.on?'On':'Off'):'',()=>{N.show(!s.on);setTimeout(settings,600)},s.on);if(s.rear&&s.on&&s.tile===false&&N.addTile)row('A button to call '+A().name,'One tap in the quick settings brings '+A().name+' to the back','Add',()=>N.addTile());
   if(s.rear&&s.on){if(!s.overlay)row('Allow: over other apps','So '+A().name+' can come back when the back wakes','Open',()=>N.open('overlay'));if(!s.battery)row('Allow: no battery limits','So HyperOS does not close it','Open',()=>N.open('battery'));if(!s.auto)row('Allow: autostart','Brings '+A().name+' back after a restart','Open',()=>{N.open('autostart')})}
   if(s.error)row('Last problem',s.error);
-  const u=s.news;row(u?'New version ready':'Updates',u?s.news:s.checking?'Looking...':s.hub||'You have the latest version',u?'Update':'Check',()=>{if(u){card('Installing...','Your pets are safe');N.install()}else{N.check();settings()}},!!u);
+  const u=s.news;row(u?s.next?'Version '+s.next+' is ready':'New version ready':'Updates',u?s.note||s.news:s.checking?'Looking...':s.hub||'You have the latest version',u?'Update':'Check',()=>{if(u){card('Installing...','Your pets are safe');N.install()}else{N.check();settings()}},!!u);
   if(u&&s.canInstall===false)row('Allow: install updates','Android asks for this once','Open',()=>N.open('install'));
   moreSettings(row,m);const v=el('p','ver','Rear Pet, version '+s.build);let tm=0;v.onpointerdown=()=>{tm=setTimeout(()=>{buzz(40);N.sender()},1500)};v.onpointerup=v.onpointerleave=v.onpointercancel=()=>clearTimeout(tm);m.append(v)}}
 // The phone's back gesture: closes what is open, and only then leaves the game
-window.petBack=()=>{if(mode==='note'&&noteBack&&!away){const f=noteBack;noteBack=null;f();return true}if(mode==='home'||mode==='bath'||away)return false;if(mode==='house'){leaveHouse();return true}if(mode==='game')endGame();else if(mode==='hide'){hide=null;home()}else if(mode==='note'&&$('note').onclick)$('note').onclick();else home();return true};
+window.petBack=()=>{if(nst&&!away){nestOut();return true}if(mode==='note'&&noteBack&&!away){const f=noteBack;noteBack=null;f();return true}if(mode==='home'||mode==='bath'||away)return false;if(mode==='house'){leaveHouse();return true}if(mode==='game')endGame();else if(mode==='hide'){hide=null;home()}else if(mode==='note'&&$('note').onclick)$('note').onclick();else home();return true};
 window.petSettings=()=>{if(mode==='menu'&&$('menu').className==='set')settings()};
 // What a pet thinks of the items around it. Rules only: no drawing, no screen, so it also runs in node (see test.js).
 // The item list is furniture/items.json. A pet is an entry of S.pets; everything it has shown is kept in pet.fav, so the save only gains one field:
@@ -534,7 +630,7 @@ function favCards(a){const L=FAVHOOK.owned().filter(i=>Fav.suits(a,i)),by=Object
  return Fav.page(a,L).map(({id,l})=>({c:cv2(64,t=>{favShape(t,id,32,30,56,44,l===null?'#d9bcc6':'');if(l===null)return;const q=hdImg(['t_nah','t_like','t_love'][l]);t.drawImage(q.c,0,0,q.w,q.h,62-q.w*2,44,q.w*2,q.h*2)}),
   t:l===null?'???':by[id].name,on:l===2,f:()=>l===null?'Put it down and see what '+a.name+' thinks':S.saw&&S.saw[sawKey(a,id)]&&HDS['al_bg_i_'+id]&&poseOf(a,id,0)?(itemPhoto(id,()=>menu('likes')),''):a.name+[' looks straight past it',' likes it',' loves it!'][l]}))}
 const favHint=a=>{const L=FAVHOOK.owned().filter(i=>Fav.suits(a,i)),k=L.filter(i=>Fav.knows(a,i.id)!==null),n=k.filter(i=>Fav.knows(a,i.id)===2).length;return n?n+(n===1?' favourite found':' favourites found'):k.length?'No favourite yet':'What would '+a.name+' love?'};
-function hdRoom(){const d=new Date(),h=d.getHours(),mi=d.getMinutes(),dt=daysTogether(),rm=A().room||kit().room||S.room||cfg.room,key=['hd',rm,h,mi,HW,HH,dt&&dt.n,skyKey(),kit().pre].join(),fy=SP.fy,[wx,wy]=SP.win,[cx,cy]=SP.clk,ms=A().mess,M=k=>ms.includes(k);
+function hdRoom(){looseTick();const d=new Date(),h=d.getHours(),mi=d.getMinutes(),dt=daysTogether(),rm=A().room||kit().room||S.room||cfg.room,key=['hd',rm,h,mi,HW,HH,dt&&dt.n,skyKey(),kit().pre].join(),fy=SP.fy,[wx,wy]=SP.win,[cx,cy]=SP.clk,ms=A().mess,M=k=>ms.includes(k);
  if(key!==bgKey){bgKey=key;bg.width=HW;bg.height=HH;const t=bg.getContext('2d'),[a,b,f,f2,ac,li]=rm==='peach'||!ROOMS[rm]?['#ffdcc2','#ffd2b4','#d58e66','#b8704f',ROOMS.peach[4],'#fff3e2']:ROOMS[rm],pw=hdMix(b,f,.22);
   rect(a,0,0,HW,HH,t);for(let x=0;x<HW;x+=24)rect(b,x,0,12,fy,t);
   for(let j=0;8+j*26<fy-16;j++)for(let x=6+j%2*24;x<HW;x+=48)(rm==='bamboo'?['...p...','p..p..p','.p.p.p.','..ppp..','.ppppp.','p..p..p']:['..p.p..','p.p.p.p','p.....p','..ppp..','.ppppp.','.pp.pp.']).forEach((r,y)=>[...r].forEach((q,i)=>q==='p'&&rect(pw,x+i,8+j*26+y,1,1,t)));
@@ -545,15 +641,15 @@ function hdRoom(){const d=new Date(),h=d.getHours(),mi=d.getMinutes(),dt=daysTog
   else if(!skyCols(n)){const y=dusk?sy+20:sy+5;rect('#ffe27a',sx+27,y,9,9,t);rect('#ffe27a',sx+28,y-1,7,11,t);rect('#ffe27a',sx+26,y+1,11,7,t);rect('#fff',sx+4,sy+13,14,4,t);rect('#fff',sx+7,sy+10,7,4,t)}
   for(let x=0;x<42;x++){const y=6+Math.round(Math.sin(x*.22+1)*2.5);rect(n?'#2c4a5e':'#6cba7c',sx+x,sy+42-y,1,y,t)}
   t.restore();win={x:sx,y:sy,w:42,h:42,wet:((d.getFullYear()*372+d.getMonth()*31+d.getDate())*7919>>>3)%4===0,...glass()}}
- g.drawImage(bg,0,0);weather();const put=(n,x,y)=>hdPut(g,own(n),x,y,rm),sw=Math.round(2+2*Math.sin(fr*.16));
- put('window',wx,wy);if(M('curt'))put('m_curt',wx,wy);if(SP.pic)put('u_pic',...SP.pic);put('ctail'+sw,cx+22,cy+36);put('clock',cx,cy);if(WID)widHearts(cx+10,cy+21);else digits(g,String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),cx+10,cy+20,2,'#4a2b45');
- if(dt){const n=String(dt.n),w=15+n.length*4,x=UP?(S.pets.length>1?6:HW-w>>1):HL+41,y=UP?35:cy+44;rect('#4a2b33',x,y,w,13);rect('#ffe3ea',x+1,y+1,w-2,11);art(g,'heart',x+2,y+3);digits(g,n,x+12,y+4,1,'#b92f50')}
- if(UP||!dt)put(M('pot')||taken('wall')?'shelf0':'shelf',...SP.shelf);if(M('wall'))put('m_wall',...SP.m.wall);
+ g.drawImage(bg,0,0);weather();const put=(n,x,y)=>hdPut(g,own(n),x,y,rm),sw=Math.round(2+2*Math.sin(fr*(jig.clock?.9:.16)));
+ starDraw();put('window',wx,wy);if(M('curt'))put('m_curt',wx,wy);if(SP.pic)thing('u_pic','u_pic',SP.pic);put('ctail'+sw,cx+22,cy+36);put('clock',cx,cy-(jig.clock&&jig.clock<7?1:0));if(WID)widHearts(cx+10,cy+21);else digits(g,String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),cx+10,cy+20,2,'#4a2b45');
+ if(dt){const n=String(dt.n),w=15+n.length*4,x=UP?(pages().length>1?6:HW-w>>1):HL+41,y=UP?35:cy+44;rect('#4a2b33',x,y,w,13);rect('#ffe3ea',x+1,y+1,w-2,11);art(g,'heart',x+2,y+3);digits(g,n,x+12,y+4,1,'#b92f50')}
+ if(UP||!dt)M('pot')||taken('wall')?put('shelf0',...SP.shelf):thing('shelf','shelf',SP.shelf);if(M('wall'))put('m_wall',...SP.m.wall);
  g.fillStyle='rgba(90,40,50,.22)';if(!taken('climb'))g.fillRect(SP.tree[0]+2,SP.tree[1]+101,46,4);if(!taken('scratch'))g.fillRect(SP.pole[0]-2,SP.pole[1]+49,34,3);
  const[tx,ty]=SP.tree;if(!taken('scratch'))put(M('pole')?'pole_x':'pole',...SP.pole);if(!taken('climb')){put('tree',tx,ty);put('pom'+sw,tx+(kit().pom||[16])[0],ty+(kit().pom||[0,21])[1])}
  if(!taken('climb')&&!kit().pom&&fr%260>40&&fr%97>2){rect('#ffe08a',tx+19,ty+46,2,2);rect('#ffe08a',tx+24,ty+46,2,2)}
  if(M('pot'))put('m_pot',...SP.m.pot);if(M('fluff'))put('m_fluff',...SP.m.fluff);
- if(!taken('rug'))put('rug',...SP.rug);M('yarn')?put('m_yarn',...SP.m.yarn):taken('toy')||put('yarn',...SP.yarn);if(SP.mouse)put('mouse',...SP.mouse);if(M('tp'))put('m_tp',...SP.m.tp);M('bowl')?put('m_bowl',...SP.m.bowl):taken('dish')||put('bowl',...SP.bowl);if(!WID)furnDraw()}
+ if(!taken('rug'))put('rug',...SP.rug);M('yarn')?put('m_yarn',...SP.m.yarn):taken('toy')||thing('yarn','yarn',SP.yarn);if(SP.mouse)thing('mouse','mouse',SP.mouse);if(M('tp'))put('m_tp',...SP.m.tp);M('bowl')?put('m_bowl',...SP.m.bowl):taken('dish')||thing('bowl','bowl',SP.bowl);if(!WID)furnDraw()}
 function hdEgg(){const a=A(),x=K(P.x)+(a.warm>20?Math.round(Math.sin(fr*.5)*a.warm/45):0),y=K(P.y);g.fillStyle='#0003';g.fillRect(K(P.x)-15,y-2,30,3);if(a.warm>60){g.fillStyle='rgba(143,216,255,'+(.12+.12*Math.sin(fr*.3))+')';g.beginPath();g.arc(K(P.x),y-23,34,0,7);g.fill()}
  hdEggAt(g,a.sp,a.warm>85?3:a.warm>65?2:a.warm>40?1:0,x-20,y-48-K(P.hop));const b=y-60;rect('#3b2540',K(P.x)-20,b,40,7);rect('#fff',K(P.x)-19,b+1,38,5);rect('#f0506a',K(P.x)-19,b+1,38*Math.min(1,a.warm/100),5)}
 function hdScene(a,fc,mv,low,t){closeImg(a.sp,a.hat);const ghost=mode==='hide'||mo&&mo.k==='peep';const x=K(P.x),y=K(P.y),hop=Math.round(P.hop*(P.hop>4?1.8:1.2)),item=(n,X,Y)=>hdPut(g,n,X-9,Y);
@@ -561,17 +657,19 @@ function hdScene(a,fc,mv,low,t){closeImg(a.sp,a.hat);const ghost=mode==='hide'||
  if(mo&&mo.k==='use'){useDraw(a);hdParticles();return}
  if(!ghost){g.fillStyle='rgba(90,30,50,.22)';const sw=a.asleep?24:20-Math.min(8,hop/2|0);g.fillRect(x-sw,y-1,sw*2,3);g.fillRect(x-sw+4,y-2,sw*2-8,5)}
  if(glow>0){glow--;g.fillStyle='rgba(255,236,150,'+Math.min(.5,glow/60)+')';g.beginPath();g.arc(x,y-30,26+Math.sin(glow*.5)*5+(50-glow)*.4,0,7);g.fill();if(glow%3===0)add('spark',P.x+rnd(-20,20),P.y+rnd(-40,0),0,-.5,22,'#ffd45e');if(glow===0)boom(['#ffd45e','#fff','#8fd8ff'])}
+ if(mo&&mo.k==='grow'){growDraw(x,y);hdParticles();return}
  if(sq){squishDraw({sp:a.sp,coat:a.coat,size:a.stage,hat:hatOf(a),form:a.form,dirty:a.clean<45});hdParticles();return}
  if(mo&&mo.k==='peep'){hdPut(g,own('peek'+mo.i),...SP.tree);hdParticles();return}if(mode==='hide'){hideDraw(a);hdParticles();return}if(fly)flyDraw();
- const eating=fc==='eat',scr=act&&act.k==='scratch'&&!mv,sulky=a.cross>0&&!eating&&mode==='home',hold=held(),pose=mo&&mo.p?mo.p:a.asleep?'sleep':mv?'walk':hold?'find':scr?'scratch':sulky&&!P.hop?(t-lastRub>1500&&a.cross>55&&(fr>>7)%3===1?'shred':(fr>>7)%3===2?'mad':'hmph'):P.hop>3&&fc==='happy'?'reach':'sit';
+ const eating=fc==='eat',scr=act&&act.k==='scratch'&&!mv,sulky=a.cross>0&&!eating&&mode==='home',hold=held(),pose=mo&&mo.p?dressed(a,mo.p):a.asleep?'sleep':mv&&!(game&&P.hop>3)?'walk':hold?'find':scr?'scratch':sulky&&!P.hop?(t-lastRub>1500&&a.cross>55&&(fr>>7)%3===1?'shred':(fr>>7)%3===2?'mad':'hmph'):P.hop>3&&fc==='happy'?'reach':'sit';
  const f=eating?(fr>>2&1?'eat2':'eat1'):scr?'look':mo&&mo.f?mo.f:pose==='shred'?'hiss':pose==='mad'?'angry':sulky||fc==='sad'&&low==='joy'?'hmph':fly&&fc==='idle'?'look':fc==='sleep'?'blink':fc;
- realBack();hdPet(g,x,y-hop,{sp:a.sp,coat:a.coat,pose,face:f,flip:P.flip,size:a.stage,hat:hatOf(a),form:a.form,dirty:a.clean<45,wag:fc==='happy',fr,dx:eating?-4:mo&&mo.dx||0,dy:eating?6:mo&&mo.dy||0,sy:mo&&mo.sy,hold});lastPose=pose;if(sulky&&pose==='hmph'&&!a.asleep)seen('hmph');if(mo)moDraw(x,y-hop);if(mo&&mo.k==='caught')hdPut(g,'scrap_'+mo.id,x-36,y-61);favDraw(x,y,t);
+ realBack();hdPet(g,x,y-hop,{sp:a.sp,coat:a.coat,pose,face:f,flip:P.flip,size:a.stage,hat:hatOf(a),form:a.form,dirty:a.clean<45,wag:fc==='happy',fr,dx:eating?-4:mo&&mo.dx||0,dy:eating?6:mo&&mo.dy||0,sy:mo&&mo.sy,hold:mo&&mo.hold||hold});looseDraw();lastPose=pose;if(sulky&&pose==='hmph'&&!a.asleep)seen('hmph');if(mo)moDraw(x,y-hop);if(mo&&mo.k==='caught')hdPut(g,'scrap_'+mo.id,x-36,y-61);favDraw(x,y,t);
+ if(a.fur&&FUR[a.fur]&&a.age==='grown'&&!a.asleep&&fr%14===0)add('spark',P.x+rnd(-20,20),P.y+rnd(-44,-4),0,-.12,20,pick(FUR[a.fur].s));
  if(a.form==='sparkle'&&!a.asleep&&fr%26===0)add('spark',P.x+rnd(-18,18),P.y+rnd(-38,-6),0,-.1,18,'#ffe27a');
  if(food){const fx=K(food.x),fy=K(food.y)-4,cut=food.bites*4;g.save();g.beginPath();g.rect(fx-9+(P.x>food.x?0:cut),0,18-cut,HH);g.clip();item(food.k,fx,fy);g.restore()}
  if(letter&&!held()){if(letter.k!=='letter'&&fr%16===0)add('spark',letter.x+rnd(-9,9),letter.y+rnd(-8,4),0,-.2,16,'#ffd45e');hdPut(g,letter.k,K(letter.x)-11,K(letter.y)-10+Math.round(Math.sin(fr*.25)*1.6))}
  const ask=low?{food:cfg.fav,joy:'star',clean:'bubble',energy:'moon'}[low]:S.want?wishIcon():null;
  if(ask&&mode==='home'&&!food&&!a.asleep&&!mv&&t>sayT&&fr%160<110){const side=P.x>(L+R)/2+14?-1:1,X=x+side*36,Y=y-62,c=low?'#3b2540':'#d6304f',i=low?'#fff':'#ffe9ee';rect(c,X-12,Y,24,24);rect(c,X-13,Y+1,26,22);rect(i,X-12,Y+1,24,22);rect(c,X-side*9-2,Y+24,4,2);rect(i,X-side*9-1,Y+22,2,3);item(ask,X,Y+3)}
- if(game){for(const i of game.items)item(i.k,K(i.x),K(i.y));const y=HH-(UP?28:19);rect('#3b2540',HL,y,HR-HL,13);rect('#fff',HL+1,y+1,HR-HL-2,11);rect('#f0506a',HL+1,y+1,Math.max(0,(HR-HL-2)*(game.end-t)/20000),11);digits(g,String(game.score),HL+4,y+2,2,'#3b2540');if(t>game.end)endGame()}
+ if(game&&game.v2)catchDraw();else if(game){for(const i of game.items)item(i.k,K(i.x),K(i.y));const y=HH-(UP?28:19);rect('#3b2540',HL,y,HR-HL,13);rect('#fff',HL+1,y+1,HR-HL-2,11);rect('#f0506a',HL+1,y+1,Math.max(0,(HR-HL-2)*(game.end-t)/20000),11);digits(g,String(game.score),HL+4,y+2,2,'#3b2540');if(t>game.end)endGame()}
  if(a.asleep){g.fillStyle='rgba(20,16,60,.5)';g.fillRect(0,0,HW,HH);if(fr%22===0)add('z',P.x-10,P.y-26,.25,-.4,40)}
  hdParticles()}
 function hdParticles(){parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;if(--p.life<0)return false;const x=K(p.x),y=K(p.y);
@@ -602,7 +700,7 @@ function shopCards(){const o=[];for(const x of FURN.shop(S))if(!x.own)o.push(x.s
 const CARD=()=>UP?[50,34]:[42,38];
 function boxCards(){return FURN.box(S).map(id=>{const at=FURN.where(S,id);return{c:furnCv(id,...CARD()),on:!!at,t:at?at==='garden'?'In garden':'Out':'Put out',f:()=>{if(at){FURN.lift(S,id);bgKey='';save();menu('box');return}return setOut(id)}}})}
 // Puts it on its spot. If that is in this room, she sees it land
-function setOut(id){const r=FURN.home(S,id,placeNow()),q=r&&FURN.place(S,r,id);if(!q)return 'There is no room for this yet';save();bgKey='';buzz(25);const n=FURN.ITEMS[id].name;if(S.brk)delete S.brk[q.old];clearMess(r,q.slot);if(r!==placeNow()){menu('box');return}
+function setOut(id){const r=FURN.home(S,id,placeNow()),q=r&&FURN.place(S,r,id);if(!q)return 'There is no room for this yet';if(!(S.outs=S.outs||{})[id]){S.outs[id]=1;tend('explorer',2)}save();bgKey='';buzz(25);const n=FURN.ITEMS[id].name;if(S.brk)delete S.brk[q.old];clearMess(r,q.slot);if(r!==placeNow()){menu('box');return}
  home();act=null;if(mo&&mo.k==='peep')mo=null;const[x,y]=spotXY(r,id);furnDrop={id,n:0};for(let i=0;i<12;i++)add('dot',x/KX+rnd(-16,16),y/KX,rnd(-1,1),rnd(-.8,0),16,'#fff3e0');if(r!=='garden'&&!(A().cross>0||A().asleep)){P.tx=clamp(x/KX+(x/KX>P.x?-26:26),L+22,R-22);idleAt=now()+6000}
  say(q.old?FURN.ITEMS[q.old].name+' goes back in the box':n+' is out!',2200)}
 let furnDrop=null;
@@ -632,16 +730,16 @@ let setOpen=false;function leaveRoom(){setOpen=setOpen||mode==='menu'&&$('menu')
 window.petYield=leaveRoom;
 window.petTake=()=>{if(!mine()){away=true;leaveRoom();return}S=FURN.prep(load());yd=null;away=false;petConfig();parts=[];page={};$('say').style.opacity=0;sayT=0;layout();home();running=false;petResume();if(setOpen){setOpen=false;settings()}if(!petFile()&&!A().born)say('Rub the egg to warm it',4000)};
 // While it sleeps, the widget or the other screen may care for the pet, so waking always reads the save again.
-window.petPause=()=>{if(WID)return;planHi();if(mode==='house'){hs=null;mode='home'}slide=null;if(!TRY){if(!away){save();away=true}game=peek=hide=food=null}running=false;stopSquish();clearTimeout(timer);timer=0;save()};
+window.petPause=()=>{if(WID)return;if(nst)nestOut();planHi();if(mode==='house'){hs=null;mode='home'}slide=null;if(!TRY){if(!away){save();away=true}game=peek=hide=food=null}running=false;stopSquish();clearTimeout(timer);timer=0;save()};
 window.petResume=()=>{if(!mine()){away=true;leaveRoom();return}if(away){petTake();return}if(running&&timer)return;running=true;touchAt=tl=now();hello();if(!timer)loop()};
 window.petConfig=s=>{const old=cfg;cfg=readConfig(s!==undefined?s:get('config'));bgKey='';const a=S.pets[0];if(cfg.petName&&a.gave!==cfg.petName){a.name=a.gave=cfg.petName}if(TRY||!a.born&&S.pets.length===1){a.sp=cfg.species;a.coat=cfg.coat;S.eggs=S.eggs.filter(e=>e!==old.species);if(!S.eggs.includes(cfg.species))S.eggs.unshift(cfg.species)}if(TRY){S.room='';for(const p of S.pets)delete p.room}if(!S.rooms.includes(cfg.room))S.rooms.push(cfg.room);S.nextNote=Math.min(S.nextNote,now()+cfg.every*HOUR);if(mode==='home')bar();petMail()};
 window.petReset=()=>{S=fresh();yd=null;hs=null;slide=null;letter=food=game=peek=hide=null;mo=fly=null;parts=[];page={};P.x=P.tx=(L+R)/2;home();save();say('Rub the egg to warm it',4000)};
 window.petMail=petMail;
-window.petUpdateFailed=t=>{if(mode==='note'){home();say(t||'The update did not work',4000)}};
+window.petUpdateFailed=t=>{if(mode==='note'){home();say(t||'The update did not work. See Settings',5000)}};
 document.addEventListener('visibilitychange',()=>WID?0:document.hidden?petPause():petResume());
 addEventListener('message',e=>{const d=e.data||{};if(!TRY)return;if(d.config)petConfig(JSON.stringify(d.config));if(d.egg)petReset();if(d.mail){if(!A().born){A().warm=100;hatch()}home();letter=null;S.inbox.unshift({id:'',t:now(),...d.mail});deliver()}if(d.grow&&A().born){if(A().stage>1){A().stage=0;A().form='';A().born=now()}else A().born=now()-GROW[A().stage+1]*DAY-1000;home();grow()}});
 addEventListener('resize',()=>{if(typing())return;slide=null;yd=null;if(mode==='house'){hs=null;mode='home'}layout();if(away)leaveRoom();else if(mode==='home')bar()});
-if(TRY||Q.has('test'))window.petTest={FURN,setOut,itemCard,presents,get page(){return page},P,packCopy,readCopy,keptPets,safePage,P,hiPlan,hiTime,planHi,hiTick,realGo,realIdle,set mo(v){mo=v},P,did,guiding,get step(){return S.tut===1?'':step()},squish,go,turnTo,openHouse,leaveHouse,settle,newEggs,begin,over,get SCENE(){return SCENE},get DUO(){return DUO},sky,askSky,cityPage,get yd(){return yard()},get hs(){return hs},get slide(){return slide},get parts(){return parts},set wx(v){wx0=v;bgKey=''},get pose(){return lastPose},moment,trouble,startHide,comeHome,seen,settings,get SP(){return SP},get KX(){return KX},get s0(){return s},get hide(){return hide},get mo(){return mo},set fly(v){fly=v},get fly(){return fly},set act(v){act=v},scratch(){act={k:'scratch'};P.tx=(poleX()+(kit().hug||31))/KX},feed(k){food={k,x:clamp(P.x+(P.x>(L+R)/2?-28:28),L+(hd?16:8),R-(hd?14:8)),y:-10,bites:0,n:0}},sleep,startGame,bath,get s(){return s},set sqF(v){sqF=v},get sq(){return sq},openLetter,deliver,menu,wish,grow,pass,checkEggs,get S(){return S},get A(){return A()},get mode(){return mode},get letter(){return letter},get L(){return L},get VW(){return VW},get VH(){return VH}};
+if(TRY||Q.has('test'))window.petTest={get game(){return game},MG,MSPOT,mgOf,mgEnd,catchTap,hideTap,roomTap,show,get loose(){return loose},get jig(){return jig},get act(){return act},photo,tend,get persona(){return persona},persDay,persGo,persIdle,persTick,get act(){return act},FURN,setOut,itemCard,presents,get page(){return page},P,packCopy,readCopy,keptPets,safePage,P,hiPlan,hiTime,planHi,hiTick,realGo,realIdle,set mo(v){mo=v},P,did,guiding,get step(){return S.tut===1?'':step()},squish,go,turnTo,openHouse,leaveHouse,settle,newEggs,begin,over,get SCENE(){return SCENE},get DUO(){return DUO},sky,askSky,cityPage,get yd(){return yard()},get hs(){return hs},get slide(){return slide},get parts(){return parts},set wx(v){wx0=v;bgKey=''},get pose(){return lastPose},moment,trouble,startHide,comeHome,seen,settings,get SP(){return SP},get KX(){return KX},get s0(){return s},get hide(){return hide},get mo(){return mo},set fly(v){fly=v},get fly(){return fly},set act(v){act=v},scratch(){act={k:'scratch'};P.tx=(poleX()+(kit().hug||31))/KX},feed(k){food={k,x:clamp(P.x+(P.x>(L+R)/2?-28:28),L+(hd?16:8),R-(hd?14:8)),y:-10,bites:0,n:0}},sleep,startGame,bath,get s(){return s},set sqF(v){sqF=v},get sq(){return sq},openLetter,deliver,menu,wish,grow,pass,checkEggs,get S(){return S},get A(){return A()},get mode(){return mode},get letter(){return letter},get L(){return L},get VW(){return VW},get VH(){return VH}};
 // ---- the home screen widget. The phone opens this page unseen with ?widget and asks for pictures; one tap there is one petAct here.
 // petAct also works in a game that is open. It returns the name of the reaction to show.
 const nightNow=()=>{const h=new Date().getHours();return h>=23||h<8};
@@ -656,7 +754,7 @@ window.petAct=k=>{if(WID){S=FURN.prep(load());const h=(now()-S.t)/HOUR;pass(h);i
  else if(k==='play'){if(a.energy<12)out='full';else{a.joy=clamp(a.joy+12);a.energy=clamp(a.energy-8,5);a.food=clamp(a.food-3,5);bond(3);S.st.wid=(S.st.wid||0)+1;out='play'}}
  else if(k==='wash'){if(a.poops){earn(a.poops);a.poops=0}if(a.clean>=99&&!(S.want&&S.want.k==='bath'))out='pet';else{a.clean=clamp(a.clean+34);bond(1);if(a.clean>=100){S.st.baths++;granted('bath')}out='wash'}}
  else{a.joy=clamp(a.joy+3);bond(.5);if(S.want&&S.want.k==='cuddle'&&++cuddle>=5)granted('cuddle');out='pet'}
- if(out)S.up=now();if(out==='feed')did('feed',2600);if(out&&out!=='full'){a.care=now();planHi()}if(!WID){P.hop=6;face(out==='full'?'sad':'happy',1200);bar()}checkEggs();save();return out};
+ if({feed:1,play:1,pet:1}[out]&&k===out)tend({feed:'foodie',play:'rascal',pet:'cuddle'}[k],{feed:1.8,play:3,pet:.6}[k]);if(out)S.up=now();if(out==='feed')did('feed',2600);if(out&&out!=='full'){a.care=now();planHi()}if(!WID){P.hop=6;face(out==='full'?'sad':'happy',1200);bar()}checkEggs();save();return out};
 function widHearts(x,y){const a=A(),n=Math.max(1,Math.ceil(NEEDS.reduce((q,k)=>q+a[k],0)/4/34));for(let i=0;i<3;i++)['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'].forEach((r,j)=>[...r].forEach((q,c)=>q==='x'&&rect(i<n?'#e8506a':'#dccdd6',x+1+i*11+c,y+1+j,1,1)))}
 function widBar(){const a=A(),n=4,w=Math.min(64,Math.floor((HW-10-(n-1)*4)/n)),x0=Math.round((HW-(w*n+4*(n-1)))/2),h=hd?25:14,y=HH-h-(hd?5:3);[['food',cfg.fav],['joy','star'],['clean','bubble'],['energy','moon']].forEach(([k,ic],i)=>{const x=x0+i*(w+4),v=Math.round((h-2)*a[k]/100),low=a[k]<30;
   rect('#3b2540',x+1,y,w-2,h+2);rect('#3b2540',x,y+1,w,h);rect('#fff6e6',x+1,y+1,w-2,h-2);rect(low?'#ff8f8f':'#b5e3c4',x+1,y+h-1-v,w-2,v);
@@ -686,22 +784,22 @@ window.petFrames=(w,h,re)=>{if(!WID)return'';wide=[w,h];S=FURN.prep(load());cfg=
 // ---- more than one pet: rooms side by side, the shared garden, the cat house and the real weather
 // S.pets holds the pets, S.act the one she is with, S.place is '' (its room) or 'garden'. pals: friendship points per pair, duo: scenes seen together,
 // put: which piece of furniture stands in which spot, per room (species) and for the garden, own: furniture she has. Empty means the free set.
-const NEXT={redpanda:{k:'streakBest',n:3,t:'Visit 3 days in a row'}};
-const inYard=()=>!WID&&S.place==='garden'&&S.pets.length>1,fine=()=>inYard()||isHD(A().sp),kit=()=>kitOf(A().sp),own=n=>HDS[kit().pre+n]?kit().pre+n:n,MO=()=>({...MOM,...kit().mom});
+const NEXT={redpanda:{n:3,t:'Visit on 3 days'}};// n: days with a visit until the nest has this egg
+const inYard=()=>!WID&&S.place==='garden'&&nestOpen(S),fine=()=>inYard()||isHD(A().sp),kit=()=>kitOf(A().sp),own=n=>HDS[kit().pre+n]?kit().pre+n:n,MO=()=>({...MOM,...kit().mom});
 function uid(){return Math.random().toString(36).slice(2,8)}
 // An egg she has earned or was given goes straight to a room of its own
 function settle(){let n=0;for(const sp in NEXT)if(S.eggs.includes(sp)&&!S.pets.some(p=>p.sp===sp)){const used=S.pets.map(p=>p.name),p=newPet(sp,'cream',pick(NAMES.filter(x=>!used.includes(x))));p.room=kitOf(sp).room;if(p.room&&!S.rooms.includes(p.room))S.rooms.push(p.room);S.pets.push(p);n++}
  if(n){say('An egg! In the room next door',4500);confetti(30);buzz(40);save();topBar()}}
-function newEggs(){if(TRY||!A().born)return;for(const sp in NEXT)if(!S.eggs.includes(sp)&&S.st[NEXT[sp].k]>=NEXT[sp].n)S.eggs.push(sp);settle()}
+function newEggs(){if(TRY||!A().born)return;settle()}
 // The pets she is not with live on quietly. They get a little hungry or bored, never more than that, and they sleep at night.
 function others(h){if(h<=0)return;const n=new Date().getHours(),night=n>=23||n<8;h=Math.min(h,72);S.pets.forEach((p,i)=>{if(i===S.act||!p.born)return;for(const k of['food','joy','clean'])if(p[k]>50)p[k]=Math.max(50,p[k]-h*2);p.energy=clamp(p.energy+h*8);if(h>.3)p.asleep=night;else if(p.asleep&&!night&&p.energy>=100)p.asleep=false})}
 const minded=t=>{for(const p of S.pets)if(p.born)p.care=t};
 // ---- pages: the garden, then every room
-const pages=()=>S.pets.length>1?['garden',...S.pets.keys()]:[S.act],pageNow=()=>Math.max(0,pages().indexOf(inYard()?'garden':S.act));
+const pages=()=>nestOpen(S)?['garden',...S.pets.keys()]:[S.act],pageNow=()=>Math.max(0,pages().indexOf(inYard()?'garden':S.act));
 function go(pg,quiet){const a=A();if(held()&&!quiet)openLetter();if(!quiet){if(S.want){a.want=S.want;S.want=null}if(mode==='bath'||mode==='tray')mode='home'}
  mo=fly=act=food=game=peek=hide=letter=null;stopSquish();S.place=pg==='garden'?'garden':'';if(pg!=='garden')S.act=pg;yd=null;layout();if(quiet)return;
  parts=[];sayQ=[];sayT=0;glow=burst=0;const b=A();if(!S.place&&b.want&&b.want.until>now()){S.want=b.want;b.want=null}idleAt=now()+2500;touchAt=now();P.face='idle';P.until=0;P.hop=0;dotsT=now()+2500;home();
- if(S.place){say(pick(['Fresh air!','Everybody outside!','Garden time']),1500)}else if(!b.born)say('Rub the egg to warm it',3000);else if(!b.asleep){P.hop=6;face('happy',1200);hearts(3)}save();if(inYard())yardDraw();else roomStill()}
+ if(S.place&&now()-(S.outAt||0)>9e5){S.outAt=now();tend('explorer',2)}if(S.place){say(pick(['Fresh air!',S.pets.filter(p=>p.born).length>1?'Everybody outside!':'So much grass!','Garden time']),1500)}else if(!b.born)say('Rub the egg to warm it',3000);else if(!b.asleep){P.hop=6;face('happy',1200);hearts(3)}save();if(inYard())yardDraw();else roomStill()}
 let slide=null,snap=null,yd=null,hs=null,wx0=null,dotsT=0,peeking=false;
 const shot=()=>{const c=el('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c};
 // A picture of a page she is not on
@@ -719,32 +817,32 @@ const fingers=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>fingers.set(e.pointerId,[e.clientX,e.clientY]),true);
 for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{fingers.delete(e.pointerId);pinch=0},true);
 const wide2=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
-function wDown(e){if(slide)return true;if(mode==='house'){down={...pos(e),d:0,sy:pos(e).y,s0:hs.scroll};return true}
+function wDown(e){if(slide)return true;if(nst){swipe=null;down={...pos(e),d:0};return true}if(mode==='house'){down={...pos(e),d:0,sy:pos(e).y,s0:hs.scroll};return true}
  if(fingers.size===2&&UP&&S.pets.length>1&&(mode==='home'||mode==='bath')){pinch=wide2();down=null;if(mo&&mo.k==='aim')mo=null;return true}
  const p=pos(e);swipe=mode==='home'&&pages().length>1&&!food&&!sq?{x:p.x,y:p.y,t:now(),lx:p.x,lt:now(),v:0,ok:inYard()?!yardPet(p):A().born?!onPet(p):Math.abs(p.x-P.x)>22||p.y<P.y-46}:null;
  if(inYard()){if(mode==='tray'||mode==='menu'){home();swipe=null;down=null;return true}down={...p,d:0,floor:0,pet:yardPet(p)};return true}return false}
 let swipe=null;
-function wMove(e,p){if(fingers.has(e.pointerId))fingers.set(e.pointerId,[e.clientX,e.clientY]);if(mode==='house'){if(hs.max>0){hs.scroll=clamp(hs.s0-(p.y-down.sy)*KX,0,hs.max)}return true}
+function wMove(e,p){if(nst){if(down)down.d=Math.max(down.d,Math.hypot(p.x-down.x,p.y-down.y));return true}if(fingers.has(e.pointerId))fingers.set(e.pointerId,[e.clientX,e.clientY]);if(mode==='house'){if(hs.max>0){hs.scroll=clamp(hs.s0-(p.y-down.sy)*KX,0,hs.max)}return true}
  const q=swipe;if(q&&q.ok){const dx=p.x-q.x,dy=p.y-q.y,t=now();if(t>q.lt){q.v=q.v*.4+.6*(p.x-q.lx)/(t-q.lt);q.lx=p.x;q.lt=t}
   if(slide){pullMove((p.x-q.x)*KX);return true}
   if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))q.ok=false;
   else{const floor=!inYard()&&hd&&A().born&&q.y>GY-14,far=Math.abs(dx);if(floor?far>20&&t-q.t<240:far>12){if(mo&&mo.k==='aim')mo=null;if(mo||letter)mo=null;q.x+=Math.sign(dx)*8;pullStart(dx<0?1:-1);return true}if(floor&&t-q.t>=240)q.ok=false}}
  if(inYard()){yardRub(p);return true}return false}
-function wUp(e){const p=down;if(slide){pullEnd(swipe?swipe.v*KX*2:0);swipe=null;down=null;return true}swipe=null;if(mode==='house'){down=null;if(e.type==='pointerup'&&p.d<6)houseTap(p);return true}if(inYard()){down=null;if(p.d<5&&e.type==='pointerup')yardTap(p);return true}return false}
+function wUp(e){const p=down;if(slide){pullEnd(swipe?swipe.v*KX*2:0);swipe=null;down=null;return true}swipe=null;if(nst){down=null;if(p&&e.type==='pointerup'){if(p.d<6)nestTap(p);else if(p.d>16&&nst.k==='look')nestOut()}return true}if(mode==='house'){down=null;if(e.type==='pointerup'&&p.d<6)houseTap(p);return true}if(inYard()){down=null;if(p.d<5&&e.type==='pointerup')yardTap(p);return true}return false}
 cv.addEventListener('pointermove',e=>{if(!pinch||fingers.size!==2)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);if(wide2()<pinch*.75){pinch=0;openHouse()}},true);
 // ---- the strip of rooms on the front screen
 const facePic=p=>p==='garden'?'u_tree':!p.born?'u_egg':isHD(p.sp)?kitOf(p.sp).face:'u_paw';
-function rooms(e){let n=$('nav');const show=UP&&S.pets.length>1&&(mode==='home'||mode==='bath')&&!away;if(!show){if(n)n.remove();return}
+function rooms(e){let n=$('nav');const show=UP&&pages().length>1&&(mode==='home'||mode==='bath')&&!away;if(!show){if(n)n.remove();return}
  const i=pageNow(),key=[i,HW,F,...S.pets.map(p=>facePic(p)+(p.asleep?1:0)+(p!==A()&&needy(p)?2:0))].join();if(n&&n.dataset.k===key)return;if(n)n.remove();n=el('div');n.id='nav';n.dataset.k=key;
  const pic=k=>{const q=hdImg(k)||hdImg('u_egg'),c=el('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').drawImage(q.c,0,0);c.style.cssText=`width:calc(var(--f)*${q.w});height:calc(var(--f)*${q.h})`;return c};
- const h=btn(pic('u_house'),openHouse,'The house');n.append(h);pages().forEach((pg,j)=>{const b=btn(pic(facePic(pg==='garden'?pg:S.pets[pg])),()=>turnTo(pg),pg==='garden'?'Garden':S.pets[pg].name);if(j===i)b.className='on';n.append(b)});document.body.append(n)}
+ if(S.pets.length>1)n.append(btn(pic('u_house'),openHouse,'The house'));pages().forEach((pg,j)=>{const b=btn(pic(facePic(pg==='garden'?pg:S.pets[pg])),()=>turnTo(pg),pg==='garden'?'Garden':S.pets[pg].name);if(j===i)b.className='on';n.append(b)});document.body.append(n)}
 const needy=p=>p.born&&NEEDS.some(k=>p[k]<30);
 {const st=el('style');st.textContent=`.up #top{gap:calc(var(--f)*3)!important}.up #top .name{flex:0 1 auto!important;min-width:0;padding-right:calc(var(--f)*4)!important}.up #top .name b{overflow:hidden;white-space:nowrap}
 #nav{position:absolute;right:calc(var(--f)*6);top:calc(var(--f)*34);height:calc(var(--f)*14);display:flex;gap:calc(var(--f)*2);z-index:1}#nav[hidden]{display:none}
 .up #nav button{flex:none;width:calc(var(--f)*17);height:100%}.up input{all:unset;box-sizing:border-box;width:100%;background:#fff;color:#3b2540;font:inherit;font-size:calc(var(--f)*11);padding:calc(var(--f)*5);box-shadow:0 0 0 calc(var(--f)*1) #4a2b33;user-select:text;-webkit-user-select:text;touch-action:auto}
 .up #menu.set{max-height:calc(100% - var(--f)*30);overflow-y:auto;touch-action:pan-y}.up #menu.set .line button{touch-action:pan-y}`;document.head.append(st)}
 // Where she is, for a moment, on the back screen
-function dots(){if(UP||now()>dotsT||S.pets.length<2)return;const n=pages().length,i=pageNow(),x=Math.round((HL+HR)/2-n*5);for(let j=0;j<n;j++){rect('#4a2b33',x+j*10,HH-9,7,7);rect(j===i?'#ff7f95':'#fff6e6',x+j*10+1,HH-8,5,5)}}
+function dots(){if(UP||now()>dotsT||pages().length<2)return;const n=pages().length,i=pageNow(),x=Math.round((HL+HR)/2-n*5);for(let j=0;j<n;j++){rect('#4a2b33',x+j*10,HH-9,7,7);rect(j===i?'#ff7f95':'#fff6e6',x+j*10+1,HH-8,5,5)}}
 // ---- the weather outside. Only when she picked a city; without one the window follows the season
 const WET=c=>c>=51&&c<=67||c>=80&&c<=82||c>=95,SNOWY=c=>c>=71&&c<=77||c===85||c===86;
 function sky(){const d=new Date(),h=d.getHours(),w=S.wx,o={night:h<6||h>=21,dusk:h>=18&&h<21||h>=6&&h<8,temp:null,rain:false,snow:false,grey:false,real:false};
@@ -865,12 +963,12 @@ const feed2=(e,n)=>{e.p.food=clamp(e.p.food+n);e.p.joy=clamp(e.p.joy+4)},eaten=(
 function begin(k,a,b){const l=a.x<=b.x?[a,b]:[b,a];if(yd.sc)over();if(k==='steal'&&Math.random()<.5&&0)l.reverse();yd.sc={k,a:l[0],b:l[1],n:0,d:Math.random()<.5?1:-1};for(const e of l){e.pose='';e.sp=1.6}}
 function over(ok){const c=yd.sc;yd.sc=null;yd.next=now()+rnd(5,12)*1000;for(const e of[c.a,c.b]){e.sp=1.3;e.tx=e.x;e.ty=e.y;e.rest=now()+rnd(800,2500);if(e.till>now()+2000)e.till=0}if(yd.fly&&c.k==='chase')yd.fly.out=1;if(!ok)return;
  const a=c.a.p,b=c.b.p,k=palKey(a,b),was=palLvl(a,b),d=dayKey();S.palDay=S.palDay&&S.palDay.d===d?S.palDay:{d,n:0};if(S.palDay.n<PALDAY){const q=Math.min(PALDAY-S.palDay.n,S.duo[c.k]?1:3);S.palDay.n+=q;S.pals[k]=(S.pals[k]||0)+q;duoPresent()}for(const p of[a,b])p.joy=clamp(p.joy+3);
- if(!S.duo[c.k]){S.duo[c.k]=now();say('New together: '+DUO[c.k].t+'!',3000);earn2(5);confetti(16)}const l=palLvl(a,b);if(l>was){say(a.name+' and '+b.name+': '+LEVEL[l][0].toLowerCase()+'!',4000);confetti(50);hearts2(c.a,8);hearts2(c.b,8);buzz(60);earn2(l*15)}save()}
+ if(!S.duo[c.k]&&watched()){S.duo[c.k]=now();say('New together: '+DUO[c.k].t+'!',3000);earn2(5);confetti(16)}const l=palLvl(a,b);if(l>was){say(a.name+' and '+b.name+': '+LEVEL[l][0].toLowerCase()+'!',4000);confetti(50);hearts2(c.a,8);hearts2(c.b,8);buzz(60);earn2(l*15)}save()}
 const earn2=n=>{S.coins+=n;topBar()};
-function choose(){if(pebbleQuiet())return;const l=yd.ps.filter(e=>!e.p.asleep&&!e.up&&!e.it);if(l.length<2||yd.snack)return;const ty=FURN.inRoom(S,'garden').toy;if(TOYS[ty]&&toyHere(ty)&&Math.random()<(S.duo[ty]?.35:.8)&&yd.last!==ty){const[a,b]=l.sort(()=>Math.random()-.5);if(toyFor(ty,a.p)&&toyFor(ty,b.p)){begin(yd.last=ty,a,b);return}}const a=pick(l),b=pick(l.filter(e=>e!==a)),w=sky(),lv=palLvl(a.p,b.p),fa=[feels(a.p,w),feels(b.p,w)],has={rain:w.rain,snow:w.snow,hot:fa.includes('hot'),cold:fa.includes('cold')};
+function choose(){if(pebbleQuiet())return;const l=yd.ps.filter(e=>!e.p.asleep&&!e.up&&!e.it);if(l.length<2||yd.snack)return;const ty=FURN.inRoom(S,'garden').toy;if(TOYS[ty]&&toyHere(ty)&&!l.some(e=>tiny(e.p))&&Math.random()<(S.duo[ty]?.35:.8)&&yd.last!==ty){const[a,b]=l.sort(()=>Math.random()-.5);if(toyFor(ty,a.p)&&toyFor(ty,b.p)){begin(yd.last=ty,a,b);return}}const a=pick(l),b=pick(l.filter(e=>e!==a)),w=sky(),lv=palLvl(a.p,b.p),fa=[feels(a.p,w),feels(b.p,w)],has={rain:w.rain,snow:w.snow,hot:fa.includes('hot'),cold:fa.includes('cold')};
  let o=Object.keys(DUO).filter(k=>k!=='share'&&k!=='steal'&&k!=='chase'&&!DUO[k].toy&&DUO[k].lvl<=lv&&(!DUO[k].w||has[DUO[k].w]));if(has.rain||has.snow||has.cold)o=o.filter(k=>k!=='petals'&&k!=='nap');const wk=o.filter(k=>DUO[k].w);if(wk.length&&Math.random()<.6)o=wk;const nw=o.filter(k=>!S.duo[k]);if(nw.length&&Math.random()<.6)o=nw;if(o.length>1)o=o.filter(k=>k!==yd.last);begin(yd.last=pick(o),a,b)}
 function yardTick(){const t=now(),Y=yard(),w=sky(),h=new Date().getHours(),dusk=h>=23||h<8;
- if(secWant&&mode==='home'&&!slide){const id=secWant;secWant='';if(setThere(setOf(id)))secStart(id)}if(sec&&secTick())return;secWatch(t);pebbleHere(Y);pebbleTick(Y);
+ if(secWant&&mode==='home'&&!slide){const id=secWant;secWant='';if(setThere(setOf(id)))secStart(id)}if(sec&&secTick())return;if(nst){nestTick();return}nestTell(t);secWatch(t);pebbleHere(Y);pebbleTick(Y);
  if(Y.fly){const f=Y.fly;f.n++;f.x+=f.v;f.y+=Math.sin(f.n*.22)*1.6-(f.out?1.4:0);if(f.x<Y.q.x0-60||f.x>Y.q.x1+60||f.y<-10){Y.fly=null;Y.flyAt=t+rnd(40,120)*1000}}
  const B=Y.ball;B.x+=B.vx;B.z=Math.max(0,B.z+B.vz);if(B.z>0||B.vz>0)B.vz-=.35;else{B.vz=0;if(!(Y.sc&&Y.sc.k==='ball')){B.vx*=.93;B.y+=clamp(Y.q.ball[1]-B.y,-1.5,1.5)}}if(B.x<Y.q.x0-12||B.x>Y.q.x1+12){B.vx*=-1;B.x=clamp(B.x,Y.q.x0-12,Y.q.x1+12)}
  const s=Y.snack;if(s){if(s.by){s.x=s.by.x+s.by.flip*20;s.y=s.by.y;s.z=14}else if(s.z>0)s.z=Math.max(0,s.z-6);if(!Y.sc){const l=Y.ps.filter(e=>!e.p.asleep);if(l.length>1){const[a,b]=l.sort((p,q)=>Math.abs(p.x-s.x)-Math.abs(q.x-s.x)),lv=palLvl(a.p,b.p);if(lv)begin(lv===2&&Math.random()<.5||lv===2&&!S.duo.steal?'steal':'share',a,b)}
@@ -894,19 +992,19 @@ function yardLook(e){const on=now()<e.till,p=e.p,eat=on&&e.pose==='eat',f=on&&e.
 const yardClock=GDP.front.clock[1];
 function yardSides(n,m,x,y){const dx=gDX(HW,HH),w=UP?136:244,dy=gDY(HW,HH);for(const[a,b,ax]of[[0,dx,dx],[dx+w,HW,dx+w]]){if(b<=a||n!=='land'&&!a)continue;g.save();g.beginPath();g.rect(a,0,b-a,HH);g.clip();g.translate(2*ax,0);g.scale(-1,1);gPut(g,(UP?'gf_':'gb_')+n,dx+x,dy+y,m);g.restore()}}
 function yardDraw(){const Y=yard(),w=sky(),q=Y.q,up=Y.ps.find(e=>e.up),gf=fr*.6|0,ga=[g,HW,HH,gf,yardAir(w)],G0=GDP[UP?'front':'back'];gardenSky(...ga);yardSides('land',w.snow?'land':'',0,0);gardenLand(...ga);gardenTree(...ga);if(up)hdPet(g,G0.nap[0]+gDX(HW,HH),G0.nap[1]+gDY(HW,HH),{...yardLook(up),flip:-1});gardenCrown(...ga);yardSides('crown'+[0,0,1,2,2,1][(gf>>(w.rain?1:3))%6],w.snow?'snow':'',...G0.crown);if(UP)G0.clock[1]=yardClock+(pages().length>3?16:0);
- const nap=napping(Y);if(nap){const[a,b]=[nap.a,nap.b],x=Math.round((a.x+b.x)/2);gardenShadow(g,x,a.y,44,w)}const l=[...(nap?[{y:nap.a.y,f(){hdPut(g,'duo_cuddle'+(fr>>4&1?'1':''),Math.round((nap.a.x+nap.b.x)/2)-58,nap.a.y-70)}}]:[]),...yardThings(w),...(pebble?[{y:pebble.y,f(){pebbleDraw(w)}}]:[]),...(toyScene()?[toyScene()]:[]),...Y.ps.filter(e=>!e.up&&!(e.it&&e.it.ph==='use')&&!(toyScene()&&(Y.sc.a===e||Y.sc.b===e))&&!(nap&&(nap.a===e||nap.b===e))).map(e=>({y:e.y,f(){const hop=Math.round(e.hop);gardenShadow(g,e.x,e.y,22-Math.min(9,hop/2|0),w);const o=yardLook(e);hdPet(g,e.x,e.y-hop,o);if(o.pose==="wet"&&HDS.gw_leaf&&!e.move)hdPut(g,'gw_leaf',e.x-28,e.y-hop-71)}})),{y:Y.ball.y,f(){const b=Y.ball;gardenShadow(g,b.x,b.y,7,w);hdPut(g,'ball',b.x-7,b.y-13-b.z)}}];
+ const nap=napping(Y);if(nap){const[a,b]=[nap.a,nap.b],x=Math.round((a.x+b.x)/2);gardenShadow(g,x,a.y,44,w)}const l=[...(nap?[{y:nap.a.y,f(){hdPut(g,'duo_cuddle'+(fr>>4&1?'1':''),Math.round((nap.a.x+nap.b.x)/2)-58,nap.a.y-70)}}]:[]),...yardThings(w),...nestThing(w),...(pebble?[{y:pebble.y,f(){pebbleDraw(w)}}]:[]),...(toyScene()?[toyScene()]:[]),...Y.ps.filter(e=>!e.up&&!(e.it&&e.it.ph==='use')&&!(toyScene()&&(Y.sc.a===e||Y.sc.b===e))&&!(nap&&(nap.a===e||nap.b===e))).map(e=>({y:e.y,f(){const hop=Math.round(e.hop);gardenShadow(g,e.x,e.y,22-Math.min(9,hop/2|0),w);const o=yardLook(e);hdPet(g,e.x,e.y-hop,o);if(o.pose==="wet"&&HDS.gw_leaf&&!e.move)hdPut(g,'gw_leaf',e.x-28,e.y-hop-71)}})),{y:Y.ball.y,f(){const b=Y.ball;gardenShadow(g,b.x,b.y,7,w);hdPut(g,'ball',b.x-7,b.y-13-b.z)}}];
  const s=Y.snack;if(s)l.push({y:s.y+1,f(){const cut=s.bites*4;g.save();g.beginPath();g.rect(s.x-9,0,18-cut,HH);g.clip();hdPut(g,s.k,s.x-9,s.y-16-s.z);g.restore()}});
  l.sort((a,b)=>a.y-b.y).forEach(o=>o.f());if(Y.fly)hdPut(g,'fly'+(Y.fly.n>>1&1),Y.fly.x-5,Y.fly.y-4);const d=new Date();gardenAir(...ga,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));if(!peeking)hdParticles();dots()}
 // The kitten and the red panda asleep in one heap: one drawing, only without clothes
-const napping=Y=>{const s=Y.sc;return s&&s.k==='nap'&&s.on&&s.n>36&&[s.a,s.b].every(e=>hatOf(e.p)==='none')&&[s.a.p.sp,s.b.p.sp].sort().join()==='midnight,redpanda'?s:null};
+const napping=Y=>{const s=Y.sc;return s&&s.k==='nap'&&s.on&&s.n>36&&[s.a,s.b].every(e=>hatOf(e.p)==='none'&&ageOf(e.p)==='kitten'&&!e.p.fur&&!e.p.bell)&&[s.a.p.sp,s.b.p.sp].sort().join()==='midnight,redpanda'?s:null};
 const yardAir=w=>({night:w.night,dusk:w.dusk,rain:w.rain,snow:w.snow,cold:w.temp!==null&&w.temp<5,hot:w.temp!==null&&w.temp>=26});
 function yardRub(p){if(sec)return;const a=down.pet;down.d+=Math.hypot(p.x-down.x,p.y-down.y);const d=Math.hypot(p.x-down.x,p.y-down.y);down.x=p.x;down.y=p.y;if(!a||a.p.asleep||yardPet(p)!==a)return;rub+=d;if(!yd.sc)act2(a,'','happy',500);if(rub>30){rub=0;hearts2(a,2);a.p.joy=clamp(a.p.joy+1.5);a.p.bond+=.5;buzz(8)}}
-function yardTap(p){if(sec||pebbleTap(p))return;const a=p.pet,x=p.x*KX,y=p.y*KX,B=yd.ball;if(a){if(a.p.asleep){say('Zzz...');return}if(a.up){getDown(a);act2(a,'','happy',900);buzz(12);return}jump(a);act2(a,'','happy',900);hearts2(a,2);buzz(12);return}
+function yardTap(p){if(sec||pebbleTap(p))return;{const m=nestAt().sm;if(Math.abs(p.x*KX-m[0])<15&&p.y*KX>m[1]-(nestNew()?46:18)&&p.y*KX<m[1]+5){nestIn();return}}const a=p.pet,x=p.x*KX,y=p.y*KX,B=yd.ball;if(a){if(a.p.asleep){say('Zzz...');return}if(a.up){getDown(a);act2(a,'','happy',900);buzz(12);return}jump(a);act2(a,'','happy',900);hearts2(a,2);buzz(12);return}
  if(yardItemTap(p))return;
  if(Math.abs(x-B.x)<14&&Math.abs(y-B.y+6)<15){kick();return}if(yd.fly&&Math.hypot(x-yd.fly.x,y-yd.fly.y)<18){yd.fly.v*=1.5;return}
  if(y>yd.q.y0-24&&!yd.sc){const l=yd.ps.filter(e=>!e.p.asleep&&!e.up).sort((m,n)=>Math.abs(m.x-x)-Math.abs(n.x-x))[0];if(l){put2(l,x,y);l.till=0;l.rest=now()+4000}}}
 function kick(){const l=yd.ps.filter(e=>!e.p.asleep),B=yd.ball;buzz(15);if(l.length>1&&!yd.sc&&palLvl(l[0].p,l[1].p)>0){begin('ball',l[0],l[1]);return}B.vx=(Math.random()<.5?-1:1)*rnd(2,3.4);B.vz=3.4;if(yd.sc)return;for(const e of l){put2(e,B.x+B.vx*14+rnd(-16,16),e.y);e.sp=2.4;e.rest=now()+2500;setTimeout(()=>{e.sp=1.3},1600)}}
-function yardBar(e){e.textContent='';e.hidden=away||shy()||mode!=='home'||!!sec;if(e.hidden)return;e.append(btn(icon(cfg.fav),()=>{mode='tray';e.hidden=true;const q=$('tray');q.hidden=false;q.textContent='';touchAt=now();for(const f of FOODS)q.append(btn(icon(f),()=>{home();if(yd.ps.every(o=>o.p.asleep)){say('Shh... sleeping');return}if(yd.sc)over();yd.snack={k:f,x:(yd.q.x0+yd.q.x1)/2+rnd(-14,14),y:yd.q.y1-8,z:70,bites:0,n:0}},f))},'Snack'),btn(icon('ball'),kick,'Ball'),btn(icon('heart'),()=>menu('pals'),'Friends'));for(const b of e.children)b.prepend(Object.assign(el('i'),{style:'height:0'}))}
+function yardBar(e){e.textContent='';e.hidden=away||shy()||mode!=='home'||!!sec||!!nst&&(!UP||nst.k!=='look');if(e.hidden)return;if(nst){e.append(btn('Back',nestOut));if(nst.egg)e.append(btn('To the egg',nestGo));return}e.append(btn(icon(cfg.fav),()=>{mode='tray';e.hidden=true;const q=$('tray');q.hidden=false;q.textContent='';touchAt=now();for(const f of FOODS)q.append(btn(icon(f),()=>{home();if(yd.ps.every(o=>o.p.asleep)){say('Shh... sleeping');return}if(yd.sc)over();yd.snack={k:f,x:(yd.q.x0+yd.q.x1)/2+rnd(-14,14),y:yd.q.y1-8,z:70,bites:0,n:0}},f))},'Snack'),btn(icon('ball'),kick,'Ball'),btn(icon('heart'),()=>menu('pals'),'Friends'));for(const b of e.children)b.prepend(Object.assign(el('i'),{style:'height:0'}))}
 // ---- the page in the book about the two of them
 function palPage(){const l=S.pets.filter(p=>p.born),cards=[];let hint='Hatch a second pet first';if(l.length>1){const best=[];for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)best.push([palPts(l[i],l[j]),l[i],l[j]]);best.sort((a,b)=>b[0]-a[0]);const[p,a,b]=best[0],v=palLvl(a,b);hint=LEVEL[v][0]+(v<2?', '+(LEVEL[v+1][1]-p)+' to go':'');
   for(const k in DUO)if(!DUO[k].toy||FURN.has(S,k))cards.push({c:DUO[k].toy?toyCard(k,a,b,!S.duo[k]):duoCv(k,a,b,!S.duo[k]),t:S.duo[k]?DUO[k].t:'???',f:()=>S.duo[k]?DUO[k].t+', '+new Date(S.duo[k]).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):DUO[k].h})}return{cards,hint}}
@@ -1010,8 +1108,8 @@ down:{sp:'redpanda',t:['Wrong way up','Slide a finger down the tree'],pic:1},
 grape:{sp:'redpanda',t:['Just the one','After something nice to eat'],left:1,pic:2,dx:6}};
 for(const k in REAL){const c=KIT[REAL[k].sp];(c.mom=c.mom||{})[k]=REAL[k].t}
 // Every drawing also gets its number, so a pose name picks one exact drawing. A hat without a drawing of its own uses the first one.
-function realNames(){for(const k in REAL){const p=KIT[REAL[k].sp].pre;for(const v of['',...Object.keys(SUITS).map(h=>h+'_')]){const n=p+v+'m_'+k;if(HDS[n]&&!HDS[n+'0'])HDS[n+'0']=HDS[n]}
- for(const h of HATS){const n=p+h+'_m_'+k;if(SUITS[h]||!HDS[n])continue;for(let q=0;q<5;q++)if(!HDS[n+q])HDS[n+q]=HDS[n]}}}
+function realNames(){for(const k in REAL)for(const p of(K=>[K.pre,K.baby.pre,K.grown.pre])(KIT[REAL[k].sp])){for(const v of['',...Object.keys(SUITS).map(h=>h+'_')]){const n=p+v+'m_'+k;if(HDS[n]&&!HDS[n+'0'])HDS[n+'0']=HDS[n]}
+ for(const h of[...HATS,'bell']){const n=p+h+'_m_'+k;if(SUITS[h]||!HDS[n])continue;for(let q=0;q<5;q++)if(!HDS[n+q])HDS[n+q]=HDS[n]}}}
 realNames();
 const realHas=k=>REAL[k]&&REAL[k].sp===A().sp&&!!HDS[kit().pre+'m_'+k+'0'];
 const realAll=()=>Object.keys(MO()).length;
@@ -1050,15 +1148,15 @@ const realBath=()=>realHas('wiggle')&&(!A().mom.wiggle||Math.random()<.6)?'wiggl
 // ---- touch. quiet: how long nobody had touched the screen
 function realDown(e,quiet){realTurn=0;realA=null;realTree=0;if(!hd||inYard()||mode!=='home')return;const p=pos(e),t=now();if(onPet(p)&&quiet>(A().mom.tumble?6e5:12e4)&&realGo('tumble')){realDn=null;return true}
  if(realBeat.length&&t-realBeat[realBeat.length-1]>1400)realBeat=[];realBeat.push(t);if(realBeat.length>5)realBeat.shift();
- if(realBeat.length===5&&!(mo&&mo.k==='vibe')){const d=realBeat.slice(1).map((v,i)=>v-realBeat[i]),m=(realBeat[4]-realBeat[0])/4;if(m>260&&d.every(v=>Math.abs(v-m)<m*.22)&&realGo('vibe',{v:Math.max(3,Math.round(m/52))}))realBeat=[]}}
+ if(realBeat.length===5&&!(mo&&mo.k==='vibe')){const d=realBeat.slice(1).map((v,i)=>v-realBeat[i]),m=(realBeat[4]-realBeat[0])/4;if(m>260&&d.every(v=>Math.abs(v-m)<m*.22)&&realGo('vibe',{v:Math.max(3,Math.round(m/52))})){realBeat=[];tend('dreamer',1.5)}}}
 function realMove(e){if(!down||!hd||inYard()||slide||mode!=='home')return false;const p=pos(e),x=p.x-P.x,y=p.y-(P.y-20),r=Math.hypot(x,y);
  if(realHas('down')&&!mo&&inBox(p,[SP.tree[0]-4,SP.tree[1]],56,110)){const d=p.y-down.y;if(d>0)realTree+=d*KX;if(realTree>45){realTree=0;down=null;realGo('down');return true}}
  if(!realHas('spin')||mo&&mo.k!=='aim'){return !!(mo&&REAL[mo.k])}
  if(r<18||r>75){realA=null;return Math.abs(realTurn)>Math.PI*1.1}const w=Math.atan2(y,x);if(realA!==null){let d=w-realA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;realTurn+=d}realA=w;
- if(Math.abs(realTurn)>Math.PI*3.4){if(mo)mo=null;down=null;swipe=null;realTurn=0;realGo('spin');return true}
+ if(Math.abs(realTurn)>Math.PI*3.4){if(mo)mo=null;down=null;swipe=null;realTurn=0;if(realGo('spin'))tend('rascal',1.5);return true}
  return Math.abs(realTurn)>Math.PI*1.1}
 // A finger that lies still on the cat
-function realHold(){if(down!==realDn){realDn=down;realAt=now()}if(down&&down.d<4&&mode==='home'&&!mo&&onPet(down)&&now()-realAt>900&&realGo('blink'))down.d=99}
+function realHold(){if(down!==realDn){realDn=down;realAt=now()}if(down&&down.d<4&&mode==='home'&&!mo&&onPet(down)&&now()-realAt>900&&realGo('blink')){down.d=99;tend('cuddle',1.5)}}
 // <sounds>
 // ---- sounds, made here from sines and noise: no recordings, nothing to load, nothing to license
 // SND.make(name, take) gives one sound as samples (Float32Array at SND.rate). Loops (SND.loops) join up end to start. take picks a slightly different version.
@@ -1150,6 +1248,8 @@ const L={
  sorry:[1,()=>tune([[0,8,.8],[.2,7,.8],[.4,5],[.4,8,.6],[.62,10,.7]],1.1,.4)],
  night:[1,()=>tune([[0,8,.8],[.26,6,.8],[.52,5,.8],[.86,3]],1.3,.32)],
  morning:[1,()=>tune([[0,3],[.13,5],[.26,8]],.8,.34)],
+ glow:[1,()=>tune([[0,-5],[.42,-3],[.8,-4],[1.14,-1],[1.44,0],[1.71,-1],[1.95,2],[2.17,3],[2.37,2],[2.55,5],[2.71,7],[2.86,6],[3,8],[3.13,10],[3.25,9],[3.36,11],[3.46,13],[3.55,12],[3.64,14],[3.72,15]],.6,.34)],
+ grown:[1,()=>tune([[0,0],[0,5,.6],[.15,4],[.3,7],[.45,5],[.45,10,.8],[.75,9],[.9,12],[1.15,15],[1.15,10,.7],[1.15,5,.7],[1.5,12,.4],[1.65,14,.4],[1.8,17,.35]],1.6,.5)],
  hatch:[1,()=>tune([[0,0],[.1,3],[.2,5],[.3,8],[.42,10],[.42,7,.6],[.66,13,.6]],1.2,.48)],
  friends:[1,()=>tune([[0,5],[0,7,.7],[.16,6],[.16,8,.7],[.34,8],[.34,10,.7]],1,.42)],
  // outside
@@ -1238,7 +1338,7 @@ function listen(){const t=now(),a=A(),out=inYard(),on=loud();
  // games
  if(game&&w.mode==='game'){if(q.score>w.score)snd('catch',{k:Math.min(9,rung++)});if(q.sad>w.sad){rung=0;snd('plop')}}else rung=0;
  if(w.mode==='game'&&mode!=='game'&&w.score)T.push(q.best>w.best?'best':'good');
- if(hide&&q.hide!==w.hide){if(hide.ph==='show')snd('pop',{r:[.85,1,1.18][hide.seq[hide.i]]||1,g:.7});else if(hide.ph==='boo')hide.ok?cry(a,'hi',1,3):snd('plop')}if(w.mode==='hide'&&!hide&&mode==='home')T.push('good');
+ if(hide&&!hide.v2&&q.hide!==w.hide){if(hide.ph==='show')snd('pop',{r:[.85,1,1.18][hide.seq[hide.i]]||1,g:.7});else if(hide.ph==='boo')hide.ok?cry(a,'hi',1,3):snd('plop')}if(w.mode==='hide'&&!hide&&mode==='home')T.push('good');
  // the garden
  if(out&&yd){yd.ps.forEach((e,i)=>{if(q.pets[i]&&!w.pets[i])cry(e.p,Math.random()<.6?'jump':'trill',.7,1);if(!q.pets[i]&&w.pets[i])snd('land',{g:.4})});if(q.vz>w.vz+1)snd('bounce');else if(w.z>0&&q.z<=0)snd('bounce',{g:.4});
   if(q.sn>w.sn&&w.sn>=0||w.sn>2&&q.sn<0){const c=q.sc,e=c?[c.a,c.b][fr&1]:yd.ps.find(e=>!e.p.asleep);if(e)snd(throat(e.p)+'_eat')}
@@ -1374,7 +1474,7 @@ function spotXY(r,id){const I=ITEM[id];if(r!=='garden')return SLOT()[I.slot];con
 const standing=r=>Object.values(FURN.inRoom(S,r)).filter(id=>ITEM[id]&&(HDS['i_'+id]||TOYS[id])).map(id=>{const[x,y]=spotXY(r,id);return{...ITEM[id],x,y}});
 const broken=id=>S.brk&&S.brk[id],patchedUp=id=>S.mend&&now()-S.mend[id]<864e5;
 function poseOf(p,id,f){const k=kitOf(p.sp).pre,h=hatOf(p),su=SUITS[h]?h+'_':'';return[k+su+'i_'+id+(f?'1':''),k+su+'i_'+id,k+'i_'+id+(f?'1':''),k+'i_'+id].find(n=>HDS[n])}
-const canUse=(p,id)=>!TOYS[id]&&!broken(id)&&!!poseOf(p,id,0)&&!(id==='w_snowpet'&&puddle());
+const canUse=(p,id)=>!tiny(p)&&!TOYS[id]&&!broken(id)&&!!poseOf(p,id,0)&&!(id==='w_snowpet'&&puddle());
 // How long and in which rhythm a pet uses it. hold: the build-up is shown this long, then comes the joke
 const HOLD={mug:44,s_bamboo:44,s_rocket:44,s_scope:44,s_tent:44,s_fire:44},SWAPS={w_stove:26,w_fan:3,steamer:16,s_lantern:18};
 function beat(id,n){const h=HOLD[id],q={f:h?+(n>=h):(n/(SWAPS[id]||9)|0)&1,x:0,y:0,end:n>=(h?100:150)};
@@ -1417,7 +1517,7 @@ function startUse(id){act=null;if(!canUse(A(),id))return;lastUse=id;P.hop=0;mo={
 function useTick(a,n){const id=mo.id,i=standing(a.sp).find(q=>q.id===id);if(!i||beat(id,n).end){mo.k='';P.hop=5;P.flip=-1;a.joy=clamp(a.joy+5);done();face('happy',1200);return}
  usingFx(id,n,i.x,i.y);if(n===Math.max(16,(HOLD[id]||0)+6)){hearts(3,i.x/KX,(i.y-50)/KX);sawItem(a,id)}if(id==='w_stove'||id==='w_kotatsu')a.warmTill=Math.max(a.warmTill||0,now()+HOUR)}
 function itemIdle(a){if(Math.random()>.4)return false;const i=pickItem(a,standing(a.sp),lastUse);if(!i)return false;goUse(i.id);return true}
-function itemTap(p){const a=A(),i=itemAt(p,a.sp);if(!i||onPet(p)&&!broken(i.id))return false;if(broken(i.id)){fixTap(i.id);return true}if(mo||food||a.asleep||!a.born)return false;if(a.cross>0){say('Hmph.',1200);return true}if(!canUse(a,i.id))return false;buzz(10);goUse(i.id);return true}
+function itemTap(p){const a=A(),i=itemAt(p,a.sp);if(!i||onPet(p)&&!broken(i.id))return false;if(broken(i.id)){fixTap(i.id);return true}if(mo||food||a.asleep||!a.born)return false;if(a.cross>0){say('Hmph.',1200);return true}if(!canUse(a,i.id))return false;tend('explorer',1);buzz(10);goUse(i.id);return true}
 // Replaces furnDraw of the shop code: also things in use, broken or being repaired
 furnDraw=function(){const r=A().sp;for(const s of['wall','scratch','climb','rug','floor','dish','toy']){const id=FURN.inRoom(S,r)[s];if(!id||!ITEM[id]||mo&&mo.k==='use'&&mo.id===id)continue;const[x,y]=spotXY(r,id);let k=0;
   if(furnDrop&&furnDrop.id===id){const n=furnDrop.n++;k=n<5?-Math.round((5-n)*(5-n)*1.6):n<7?1:0;if(n===5)buzz(20);if(n>8)furnDrop=null}
@@ -1437,7 +1537,7 @@ function sendTo(e,id){const[x,y]=spotXY('garden',id),w=ITEM[id].size[0]/2+16;e.c
 const usedBy=id=>yd.ps.find(e=>e.it&&e.it.id===id&&e.it.ph==='use');
 function yardThings(w){return standing('garden').filter(i=>!(yd.sc&&yd.sc.k===i.id&&yd.sc.on)).map(i=>({y:i.slot==='hang'?0:i.y,f(){const e=usedBy(i.id);let k=0;if(furnDrop&&furnDrop.id===i.id){const n=furnDrop.n++;k=n<5?-Math.round((5-n)*(5-n)*1.6):n<7?1:0;if(n===5)buzz(20);if(n>8)furnDrop=null}if(i.slot!=='hang')gardenShadow(g,i.x,i.y,i.size[0]>>1,w);drawItem(g,i.id,i.x,i.y+k,e&&{p:e.p,n:e.it.n});fixDraw(i.id,i.x,i.y,yd.ps.length?yd.ps[0].p:A())}}))}
 function yardItemTap(p){const i=itemAt(p,'garden');if(!i)return false;if(broken(i.id)){fixTap(i.id);return true}buzz(10);if(i.id==='w_snowpet'&&puddle()){S.snow={at:now(),by:pick(yd.ps).p.sp};say('Good as new!',1500);save();return true}
- const l=yd.ps.filter(e=>!e.p.asleep&&!e.up);if(TOYS[i.id]){if(l.length>1&&toyFor(i.id,l[0].p)&&toyFor(i.id,l[1].p)){if(!yd.sc||yd.sc.k!==i.id)begin(i.id,l[0],l[1])}else say('This one needs two',1500);return true}
+ const l=yd.ps.filter(e=>!e.p.asleep&&!e.up);if(TOYS[i.id]){if(l.some(e=>tiny(e.p)))say('Too small for this one',1800);else if(l.length>1&&toyFor(i.id,l[0].p)&&toyFor(i.id,l[1].p)){if(!yd.sc||yd.sc.k!==i.id)begin(i.id,l[0],l[1])}else say('This one needs two',1500);return true}
  if(yd.sc)return false;const e=l.filter(q=>canUse(q.p,i.id)).sort((a,b)=>Math.abs(a.x-i.x)-Math.abs(b.x-i.x))[0];if(!e)return false;for(const o of yd.ps)o.it=null;sendTo(e,i.id);e.rest=now()+500;return true}
 // ---- toys for two. Every toy is a list of timed steps with a place and a drawing for both pets
 const toyFor=(id,p)=>!!HDS[kitOf(p.sp).pre+'t_pull0'],toyHere=id=>FURN.inRoom(S,'garden').toy===id&&!broken(id);
@@ -1598,7 +1698,7 @@ const pebbleQuiet=()=>pebbleBusy()||pebble&&pebble.ph==='stone'&&now()-touchAt>9
 function pebbleTick(Y){const q=pebble;if(!q)return;const t=now();q.n++;const next=k=>{q.ph=k;q.n=0};
  if(q.ph==='stone'){const calm=mode==='home'&&t-touchAt>9000&&!Y.sc&&!Y.snack&&!Y.ps.some(e=>e.it||e.up||e.climb||e.vh);if(calm)q.calm++;if(calm&&q.calm>60){for(const e of Y.ps)if(!e.p.asleep){e.p.asleep=true;q.mine.push(e.p);e.tx=e.x;e.ty=e.y}next('wait')}}
  else if(q.ph==='wait'){if(q.n>50)next('peek')}else if(q.ph==='peek'){if(q.n>44)next('lift')}else if(q.ph==='lift'){if(q.n===1&&typeof snd==='function')snd('pop',{g:.3});if(q.n>32)next('call')}else if(q.ph==='call'){if(q.n>64)next('tiptoe')}
- else if(q.ph==='tiptoe'){q.x+=q.to/100;if(q.n>=100)pebbleCaught(Y)}else if(q.ph==='caught'){if(q.n>36){next('rest');S.peb={n:S.peb.n+1,next:t+(2+Math.random()*3)*24*HOUR,seen:S.peb.seen||t};save();say(S.peb.n===1?'Just a stone. A photo for the book!':'Just a stone.',2600);if(S.peb.n===1)confetti(24)}}}
+ else if(q.ph==='tiptoe'){q.x+=q.to/100;if(q.n>=100)pebbleCaught(Y)}else if(q.ph==='caught'){if(q.n>36){next('rest');if(t-touchAt>9e4){S.peb.next=t+HOUR;return}S.peb={n:S.peb.n+1,next:t+(2+Math.random()*3)*24*HOUR,seen:S.peb.seen||t};save();say(S.peb.n===1?'Just a stone. A photo for the book!':'Just a stone.',2600);if(S.peb.n===1)confetti(24)}}}
 function pebbleCaught(Y){const q=pebble;q.ph='caught';q.n=0;for(const p of q.mine)p.asleep=false;q.mine=[];buzz(40);if(typeof snd==='function')snd('crack',{g:.6});for(const e of Y.ps){if(e.p.asleep)continue;e.flip=q.x>e.x?1:-1;e.rest=now()+3500;jump(e,2);act2(e,'','look',3000)}}
 function pebbleTap(p){const q=pebble;if(!q)return false;const x=p.x*KX,y=p.y*KX;if(pebbleBusy()&&q.ph!=='wait'){if(q.ph!=='caught')pebbleCaught(yd);return true}return Math.abs(x-q.x)<28&&y>q.y-32&&y<q.y+4}
 function pebbleDraw(w){const q=pebble,k=(q.n/9|0)&1,n=q.ph==='peek'?q.n<22?'stone1':'stone2':q.ph==='lift'||q.ph==='call'?q.ph+k:q.ph==='tiptoe'?'tiptoe'+k:q.ph==='caught'?q.n<20?'caught0':'caught1':'stone0';gardenShadow(g,q.x,q.y,26,w);g.save();g.translate(Math.round(q.x),Math.round(q.y));if(q.ph==='tiptoe')g.scale(-1,1);hdPut(g,'pebble_'+n,-44,-61);g.restore()}
@@ -1607,9 +1707,302 @@ function pebbleCv(dark){const F=cvOf(244,149),o=el('canvas');o.width=88;o.height
 function pebbleCard(){if(S.pets.length<2||!S.peb||now()<S.peb.next&&!S.peb.n)return[];const seen=S.peb.n>0;return[{c:bookCv(pebbleCv(!seen)),t:seen?'Just a stone':'???',f:()=>{if(!seen)return'Some stones are not where they were yesterday';card('Just a stone','Seen '+new Date(S.peb.seen).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),[['Back',()=>{home();menu('moments')}]]);$('menu').hidden=true;const e=$('note');e.classList.add('item');e.prepend(copyCv(pebbleCv(),UP?1.2:.8));return''}}]}
 // The red panda has no pirate hat of its own: it borrows the kitten's, put where its other hats sit
 {const a=HDS.kitten_crown,b=HDS.kitten_pirate;if(a&&b)for(const k in HDS){const m=k.match(/^(panda|kitten)_crown(_m_\w+)?$/);if(!m)continue;const n=k.replace('crown','pirate');if(HDS[n])continue;const c=HDS[k],o=[...b];o[0]=Math.round(c[0]+c[2]/2+b[0]-a[0]-a[2]/2+b[2]/2-b[2]/2);o[1]=c[1]+c[3]-a[1]-a[3]+b[1];HDS[n]=o}
-for(const s of['A','B']){const a=HDS['big'+s+'_crown'],b=HDS['big'+s+'_pirate'],c=HDS['panda_big'+s+'_crown'];if(a&&b&&c&&!HDS['panda_big'+s+'_pirate']){const o=[...b];o[0]=Math.round(b[0]+c[0]+c[2]/2-a[0]-a[2]/2);o[1]=b[1]+c[1]+c[3]-a[1]-a[3];HDS['panda_big'+s+'_pirate']=o}}}
+for(const s of['A','B']){const a=HDS['big'+s+'_crown'],b=HDS['big'+s+'_pirate'],c=HDS['panda_big'+s+'_crown'];if(a&&b&&c&&!HDS['panda_big'+s+'_pirate']){const o=[...b];o[0]=Math.round(b[0]+c[0]+c[2]/2-a[0]-a[2]/2);o[1]=b[1]+c[1]+c[3]-a[1]-a[3];for(const p of['panda_','pandab_','pandag_'])HDS[p+'big'+s+'_pirate']=o}}}
 if(window.petTest)Object.assign(petTest,{SETS,SECT,secStart,postcard,pebbleCaught,secPic(id,s,w,h,p){const c=cvOf(w,h);SECDRAW[id](c,w,h,s,p||secStar());return c.canvas.toDataURL()}});
 if(window.petTest){Object.defineProperty(petTest,'sec',{get:()=>sec});Object.defineProperty(petTest,'pebble',{get:()=>pebble})}
 
+// ---- personality: what the player does most with a pet decides who it becomes, and it can slowly change
+// pet.ch = {d: play day, r: {kind: points today}, p: {kind: score}}, pet.ps = its personality now, pet.psNew = still to be shown.
+// A day hands out 10 points at most, shared by what was done that day, so doing more of everything changes nothing. Days without a visit do not count.
+const PERS={cuddle:{n:'cuddlebug',why:'You cuddle a lot',hi:['I saved you a spot.','Come closer. Closer.']},
+rascal:{n:'rascal',why:'You play a lot',hi:['Finally! Catch me!','I did nothing. Do not look.']},
+foodie:{n:'foodie',why:'You always bring something nice',hi:['Did you bring snacks?','I smell something. Is it for me?']},
+dreamer:{n:'dreamer',why:'You let it rest, and just watch',hi:['Oh. I was far away.','I dreamt you came. And you did.']},
+explorer:{n:'explorer',why:'You always show it something new',hi:['Come, I found a new corner!','Where do we go today?']}};
+const PKEEP=.9,PDAY=10,PFULL=8,PFIRST=12,PLEAD=1.25;
+const persona=p=>p&&p.age!=='baby'&&PERS[p.ps]?p.ps:'';
+const persToday=c=>{let s=0;for(const k in c.r)s+=c.r[k];return s?PDAY*Math.min(1,s/PFULL)/s:0};
+const persBook=p=>{const c=p.ch;return c&&c.p&&c.r?c:p.ch={d:0,r:{},p:{}}};
+// Closes the last day once a new one has started, and sees whether the pet has become somebody else
+function persDay(p){const c=persBook(p),d=playDay(now()).getTime();if(c.d===d)return;const f=persToday(c);if(f&&d>c.d){for(const k in PERS)c.p[k]=+((c.p[k]||0)*PKEEP+(c.r[k]||0)*f).toFixed(2);c.r={};persPick(p)}c.d=d}
+function persPick(p){const s=k=>persBook(p).p[k]||0,b=Object.keys(PERS).reduce((x,k)=>s(k)>s(x)?k:x,PERS[p.ps]?p.ps:'cuddle');if(p.age==='baby'||s(b)<PFIRST||b===p.ps||PERS[p.ps]&&s(b)<s(p.ps)*PLEAD)return;p.psNew=PERS[p.ps]?2:1;p.ps=b}
+function tend(k,n,p=A()){if(!p.born||WID&&dry)return;persDay(p);const r=persBook(p).r;r[k]=+((r[k]||0)+n).toFixed(2)}
+// The side that comes second, when it is strong enough to notice
+function persSecond(p){const s=persBook(p).p,k=persona(p);if(!k)return'';const b=Object.keys(PERS).filter(q=>q!==k).reduce((x,q)=>(s[q]||0)>(s[x]||0)?q:x);return(s[b]||0)>(s[k]||0)*.6?b:''}
+const persAn=k=>(k==='explorer'?'an ':'a ')+PERS[k].n;
+function persLines(p){const k=persona(p),b=persSecond(p);return k?[PERS[k].why,...(b?['And a bit of '+persAn(b)]:[])]:p.age==='baby'?[]:['Still finding out who it is']}
+// ---- what it does by itself
+let persT=0,persCalm=0,persSnack=0;
+// A foodie never comes home with only one thing: after the find, and the cheek on the glass, a snack follows
+const persFind=()=>{persSnack=persona(A())==='foodie'?now()+4000:0};
+const persPose=q=>HDS[kit().pre+'m_'+q]?q:'sit',persSay=(l,ms=2000)=>{if(Math.random()<.6)say(pick(l),ms)};
+function persGo(v,p,o){if(mo||sq||food||letter||mode!=='home'||A().asleep||A().cross>0||inYard()||slide)return false;act=null;P.tx=P.x;P.hop=0;mo={k:'pers',v,p:persPose(p),n:0,...o};return true}
+// Walks somewhere first and does its thing there
+function persWalk(x,v,p,o){act={k:'pers',v,p,o};P.tx=clamp(x,L+22,R-22);return true}
+const persBowl=()=>(SP.bowl[0]-22)/KX,persWin=()=>(win.x+win.w/2)/KX;
+function persIdle(a,t){const k=persona(a),near=t-touchAt<60000;if(!k||t<persT||Math.random()>.4)return false;persT=t+6000;const l=[],put=(w,f)=>l.push([w,f]),m=(w,q)=>{if(realHas(q))put(w,()=>realGo(q))},go=(w,q)=>put(w,()=>{moment(q);return!!mo});
+ if(k==='cuddle'){put(4,()=>persGo('hug','love'));m(2,'blink');if(near)put(1.5,()=>{squish();return!!sq})}
+ if(k==='rascal'){go(3,'zoom');put(3,()=>persGo('stalk','pounce'));m(3,'crab');if(near&&a.energy>30)put(4,()=>persGo('dare','pounce'))}
+ if(k==='foodie'){if(!a.mess.includes('bowl')&&!taken('bowl'))put(5,()=>persWalk(persBowl(),'beg','sniff'));m(3,'knead');m(3,'grape');m(2,'pumpkin')}
+ if(k==='dreamer'){m(2,'vibe');m(2,'wiggle');if(win)put(3,()=>persWalk(persWin(),'gaze','sit'));put(3,()=>persWalk(pick([persBowl(),L+30,persWin()]),'nap','melt'))}
+ if(k==='explorer'){put(5,()=>persWalk(rnd(L+24,R-24),'sniff','sniff'));if(!taken('climb'))put(3,()=>{act={k:'hut'};P.tx=clamp((SP.tree[0]+12)/KX,L+20,R-16);return true});m(3,'down');m(2,'taste')}
+ let s=l.reduce((q,e)=>q+e[0],0)*Math.random();for(const[w,f]of l)if((s-=w)<=0)return f();return false}
+const NEAREST={love:'laugh',like:'wave',sniff:'walk',nah:'hmph'};
+function dressed(a,q){const h=hatOf(a);return NEAREST[q]&&h&&h!=='none'&&!HDS[kit().pre+h+'_m_'+q]?NEAREST[q]:q}
+function persStep(n,a){const v=mo.v,end=f=>{done();if(f)face('happy',f)};
+ if(v==='hug'){if(n===6)persSay(['Hug?','Up. Up, please.','You are warm.']);if(n%22===10)hearts(1);if(n>90)end(900)}
+ else if(v==='stalk'){mo.dx=n%6<3?1:-1;if(n===2){const x=P.x>(L+R)/2?-1:1;mo.x1=clamp(P.x+x*rnd(28,46),L+16,R-16);P.flip=x}if(n>34){mo={k:'leap',p:'zoom',n:0,x0:P.x,x1:mo.x1};buzz(15)}}
+ else if(v==='dare'){mo.dx=n%6<3?1:-1;if(n===4){say(pick(['Play? Tap me!','Bet you can not catch me!']),3200);buzz(20)}if(n>120)end()}
+ else if(v==='beg'){if(n===0)P.flip=1;if(n===26){mo.p='sit';mo.f='look'}mo.dy=n>26&&n%20<3?-2:0;if(n===30)persSay(['Is it empty? It looks empty.','I can see the bottom.','Just checking.']);if(n>96)end()}
+ else if(v==='gaze'){mo.f='look';if(n===10)persSay(['That cloud looks like a fish.','Shh. The sky is busy.','Hmm-hmm-hmm...']);if(n>120)end(900)}
+ else if(v==='nap'){mo.sy=n<6?1.06-n*.015:n%50<25?1:.97;if(n===16)persSay(['This is a good spot too.','Five more minutes.']);if(n>200)end()}
+ else if(v==='sniff'){if(n===0)P.flip=P.x>(L+R)/2?-1:1;if(n===34)P.flip*=-1;if(n%34>8&&n%34<30){P.x=P.tx=clamp(P.x+P.flip*.7,L+22,R-22);mo.dy=n%4<2?0:-1}if(n===10)persSay(['What is this?','This corner is new.','Somebody was here. Me.']);if(n>68)end(700)}
+ else if(v==='paper'){if(n===8)say('Smells like paper. Pity.',1800);if(n>60)end()}
+ else if(v==='reveal'){if(n===4){confetti(50);hearts(8);buzz(60)}if(n>110)end(1500)}}
+// A tap on the pet while it does something of its own. True: nothing else should happen with this tap
+function persTap(){if(!mo||mo.k!=='pers'||!onPet(down))return false;const v=mo.v,a=A();if(v==='reveal')return true;mo=null;idleAt=now()+4000;
+ if(v==='hug'){hearts(8);buzz(25);bond(1);tend('cuddle',1.5);face('happy',1500);down=null;P.hop=5;return true}
+ if(v==='dare'){down=null;sayQ=[];sayT=0;a.energy>=12&&Math.random()<.5?startGame():startHide();return true}
+ return false}
+// A new personality is shown once, when nothing else is going on
+function persTick(a,t){if(persSnack&&t>persSnack&&calm()){const ok=t<persSnack+6e4&&a.food<98;persSnack=0;if(ok){say('And a snack. We share?',2200);food={k:cfg.fav,x:clamp(P.x+(P.x>(L+R)/2?-28:28),L+16,R-14),y:UP?P.y-85:-10,bites:0,n:0,own:1}}}
+ if(fr%60===0){persDay(a);if(persona(a)==='dreamer'&&!dreamOf&&a.dreamt!==Fav.dayOf(t)&&t-touchAt>8000&&Math.random()<.02){const d=Fav.dream(a,FAVHOOK.owned().filter(i=>Fav.suits(a,i)&&HDS['i_'+i.id]&&!favIt(i.id)),t);if(d){dreamOf=d;dreamT=t+9000;save()}}}
+ if(running&&t-touchAt>40000&&persCalm!==touchAt&&t-touchAt<60000){persCalm=touchAt;tend('dreamer',1)}
+ if(a.psNew&&persona(a)&&calm()&&t-touchAt<30000&&t>idleAt-20000){const nw=a.psNew;if(!persGo('reveal',{cuddle:'love',rascal:'pounce',foodie:'like',dreamer:'melt',explorer:'sniff'}[a.ps]))return;a.psNew=0;sayQ=[];sayT=0;say(nw===1?a.name+' is '+persAn(a.ps)+'!':a.name+' is more of '+persAn(a.ps)+' now!',3600);say(PERS[a.ps].why+'.',3000);if(nw===1)earn(25);save()}}
+// ---- a room that answers. Tap the wool, the bowl, the plant, the window, the toy or the clock: the thing moves first, then the pet has an opinion about it.
+// Drawings: touch-pack.js, made by make_pack.py. The four shows below are also moments in the book, next to the ones in REAL.
+Object.assign(REAL,{
+tangle:{sp:'midnight',t:['The wool won','Tap the ball of wool'],pic:0,dx:3},
+pothat:{sp:'midnight',t:['Lights out','Tap the plant on the shelf'],pic:1},
+tada:{sp:'redpanda',t:['Ta-da!','Tap the ball on the floor'],pic:1},
+panpot:{sp:'redpanda',t:['Nice hat','Tap the plant on the shelf'],pic:1}});
+for(const k of['tangle','pothat','tada','panpot'])KIT[REAL[k].sp].mom[k]=REAL[k].t;
+realNames();
+// jig: things that shake, thing -> step. loose: things away from their place, thing -> {x,y: top left in fine pixels, a: quarter turns, own: the show that has it, hide}
+let jig={},loose={},looseOf='',fallStar=0;
+const SHOW={wool:1,tangle:1,tada:1,mouse:1,cone:1,carry:1,nibble:1,pot:1,pothat:1,panpot:1,sneeze:1};
+const TOYP={yarn:[18,18],mouse:[26,12]},THUD=(x,y,c)=>{for(let i=0;i<5;i++)add('dot',x/KX+rnd(-5,5),y/KX,rnd(-.7,.7),rnd(-.6,0),11,c||'#fff3e0')};
+const home0=k=>k==='pot'?SP.shelf:SP[k];
+// What can be tapped now. small: the little things, asked before the tree and the pole; the big ones on the wall come after
+function thingAt(p,small){const M=k=>A().mess.includes(k),dt=daysTogether(),hit=(at,x,y,w,h)=>at&&inBox(p,[at[0]+x,at[1]+y],w,h);
+ if(small)return SP.mouse&&!loose.mouse&&hit(SP.mouse,-2,-3,30,19)?'mouse':!M('yarn')&&!taken('toy')&&!loose.yarn&&hit(SP.yarn,-3,-8,24,29)?'yarn':!M('bowl')&&!taken('dish')&&hit(SP.bowl,-3,-7,38,30)?'bowl':
+  (UP||!dt)&&!M('pot')&&!taken('wall')&&!loose.pot&&hit(SP.shelf,-3,-4,32,33)?'shelf':'';
+ return hit(SP.clk,0,0,56,58)?'clock':SP.pic&&hit(SP.pic,0,0,22,27)?'u_pic':!M('curt')&&hit(SP.win,6,6,62,56)?'window':''}
+// A tap on a thing. It always moves a little, also when the pet sleeps, sulks or is busy
+function roomTap(p,small){const a=A(),k=thingAt(p,small);if(!k)return false;jig[k]=1;buzz(10);snd({yarn:'bounce',mouse:'pop',bowl:'tap',shelf:'shiver',window:'glass',clock:'tap',u_pic:'tap'}[k],{g:.6});
+ if(a.asleep||mo||food||letter||sq||Math.abs(P.y-GY)>1.5)return true;
+ if(k==='bowl'){goThen((SP.bowl[0]+15)/KX-(a.food<85?24:22),()=>{P.flip=1;if(a.food<85){face('happy',1500);tray('food')}else show('nibble')});return true}
+ if(a.cross>0){say(pick(['Hmph.','I saw that.']),1300);return true}if(guiding())return true;
+ if(k==='yarn')show('wool');
+ else if(k==='mouse')show(a.sp==='redpanda'?'cone':'mouse');
+ else if(k==='shelf'){goThen((SP.shelf[0]+13)/KX,()=>show('pot'));face('look',1800)}
+ else if(k==='window')atWindow(a);
+ else{P.flip=(k==='clock'?SP.clk[0]+28:SP.pic[0]+11)/KX>P.x?1:-1;face('look',1100);idleAt=now()+2500}
+ return true}
+function goThen(x,then){P.tx=clamp(x,L+22,R-22);act={k:'tap',then};idleAt=now()+9000}
+function show(p){act=null;P.tx=P.x;P.hop=0;mo={k:p,p:'',n:0};idleAt=now()+4000;$('bar').hidden=$('bar').hidden}
+// The window: a bird for the cat, a leaf that tickles for the red panda, a falling star at night
+function atWindow(a){const w=sky(),h=new Date().getHours(),day=h>=8&&h<18,wet=w.rain||w.snow,x=(SP.win[0]+37)/KX;
+ if(day&&!wet&&realHas('chatter'))goThen(realBirdX(),()=>realGo('chatter'));
+ else if(day&&!wet&&HDS[kit().pre+'m_tumble1'])goThen(x-(UP?6:18),()=>show('sneeze'));
+ else goThen(x,()=>{act={k:'gaze',n:0};P.flip=1;if(wet)say(w.snow?'Snow!':'Drip, drip, drip.',1800);else if(h<6||h>=21){fallStar=1;setTimeout(()=>{if(mode==='home'&&act&&act.k==='gaze'){hearts(3);say('A falling star!',1600)}},1100)}else say('Pretty.',1500)})}
+const take=(k,hide)=>{const[x,y]=home0(k);return loose[k]=loose[k]||{x,y,a:0,v:0,hide}};
+// One step of a show, called by moTick
+function showStep(n,k,a){const end=f=>{done();if(f)face('happy',f)},t=mo;
+ if(k==='wool'){const b=t.b=t.b||take('yarn'),fy=SP.yarn[1],cat=a.sp!=='redpanda';b.own=t;
+  if(!n){t.x0=b.x;t.x1=clamp(K(P.x)+(K(P.x)-b.x<56?58:-34),K(L)+34,K(R)-36);t.d=t.x1>t.x0?1:-1}
+  if(n<26){const q=n/26,e=1-(1-q)*(1-q);b.x=t.x0+(t.x1-t.x0)*e;b.y=fy-Math.abs(Math.sin(q*Math.PI*2.5))*13*(1-q);b.a=(b.x-t.x0)/11*1;P.flip=b.x+9>K(P.x)?1:-1;t.f='look';if(n===10||n===21)snd('bounce',{g:.4})}
+  else if(n<42){t.p='pounce';t.f='';t.dx=n%6<3?1:-1}                         // here it comes
+  else if(n<51){const q=(n-41)/9;if(n===42){t.px=P.x;cry(a,'jump',.9,3);buzz(15)}t.dx=0;t.p='zoom';P.x=P.tx=t.px+((b.x+9)/KX-t.px)*q;P.x=P.tx=clamp(P.x,L+24,R-24);P.hop=Math.sin(q*Math.PI)*12}
+  else{P.hop=0;THUD(K(P.x),K(P.y));snd('land');b.hide=1;P.flip=-1;mo={k:cat?'tangle':'tada',b,p:cat?'tangle0':'tada0',n:0};b.own=mo}}
+ else if(k==='tangle'){t.p='tangle'+((n>>4)&1);t.dx=n>62?(n&1?1:-1):n%16<3?1:0;if(n===8){seen(k);a.joy=clamp(a.joy+4);bond(1)}if(n===20)say(pick(['I meant to do that.','Help.','It started it.']),2000);if(n>62&&n%5===0)snd('scratch',{g:.4});
+  if(n>78){const b=t.b;b.hide=0;b.x=K(P.x)-34;b.y=SP.yarn[1]-12;b.own=null;b.v=-3;P.hop=5;snd('pop');end(1200)}}
+ else if(k==='tada'){t.p='tada'+((n/9|0)&1);t.dy=n%9<2?-1:0;if(n%9===0){snd('tap',{g:.4});buzz(6)}if(n===9){seen(k);hearts(4);a.joy=clamp(a.joy+4);bond(1)}if(n===26)say('Ta-da!',1600);
+  if(n>82){const b=t.b;b.hide=0;b.x=K(P.x)-20;b.y=K(P.y)-62;b.own=null;b.v=-2;end();face('look',1200)}}
+ else if(k==='mouse'||k==='cone'){const b=t.b=t.b||take('mouse'),cat=k==='mouse';b.own=t;       // the mouse is faster than it looks, the pine cone only rolls
+  if(!n){t.x0=b.x;t.far=K(R)-24;t.turn=0;b.dir=1;if(cat)cry(a,'jump',.7,2)}
+  const v=cat?4.4:2.6;b.x+=b.dir*v;b.y=SP.mouse[1]-(cat?n&1:Math.abs(Math.sin(n*.35))*4);if(!cat)b.a+=b.dir*.22;if(b.dir>0&&b.x>t.far-13||b.dir<0&&b.x<K(L)+4){b.dir*=-1;t.turn++;snd('tap',{g:.5})}
+  if(n<8){t.f='look';P.flip=b.x+13>K(P.x)?1:-1}else{const dx=(b.x+13)/KX-P.x,m=Math.min(Math.abs(dx),cat?3.6:2);t.p=cat?'zoom':'walk';t.f='';P.flip=Math.sign(dx)||1;P.x=P.tx=clamp(P.x+Math.sign(dx)*m,L+22,R-22);if(cat&&n%3===0)add('dot',P.x-P.flip*14,P.y-1,-P.flip*.4,-.3,10,'#fff3e0');
+   if(t.turn&&n>(cat?30:26)&&Math.abs(dx)<9||n>110){b.hide=1;THUD(K(P.x),K(P.y));snd('land');buzz(20);mo={k:'carry',b,p:'find',hold:cat?'mouse':'cone',n:0};b.own=mo;P.flip=-1}}}
+ else if(k==='carry'){t.dy=n%16<4?-1:0;if(n===8){hearts(4);a.joy=clamp(a.joy+4);bond(1);say(t.hold==='mouse'?pick(['For you.','I caught lunch.','Fierce, am I not?']):pick(['Mine. You may look.','Found it. Again.']),2000)}
+  if(n>62){const b=t.b;b.hide=0;b.x=K(P.x)-34;b.y=SP.mouse[1]-24;b.own=null;b.v=0;snd('plop');end(900)}}
+ else if(k==='nibble'){t.f=n%10<5?'eat1':'eat2';t.dx=-4;t.dy=6;P.flip=1;if(n%10===4){jig.bowl=1;snd('tap',{g:.3});for(let i=0;i<3;i++)add('dot',(SP.bowl[0]+12)/KX,(SP.bowl[1]+6)/KX,rnd(-.7,.4),rnd(-.8,-.2),11,a.sp==='redpanda'?'#c4e59a':'#cf8a5c')}
+  if(n===6)say(pick(['Just one more.','Quality check.','Crunch.']),1600);if(n>44)end(1000)}
+ else if(k==='pot'){const[x,y]=SP.shelf,b=t.b=t.b||take('pot');b.own=t;P.x=P.tx;t.f='look';                                  // it only wants to know what happens
+  if(n<34){t.p=n%12<7?'reach':'';t.f=n%12<7?'happy':'look';b.tip=n%12>3&&n%12<8?(n>>1&1?1:-1):0;b.x=x+(n/12|0)*2;if(n%12===4){snd('tap',{g:.5});buzz(8)}}
+  else{t.p='';if(n===34){t.vy=-1.6;t.x=b.x;t.pop=K(P.y)-61-6}t.vy+=.55;b.y+=t.vy;b.x+=(K(P.x)-13-b.x)*.3;b.a=Math.min(2,(n-34)/5);b.tip=0;
+   if(b.y>=t.pop&&n>40||n>90){b.hide=1;snd('land');buzz(35);THUD(K(P.x),K(P.y)-46,'#6b4433');P.flip=-1;const h=a.sp==='redpanda'?'panpot':'pothat';mo={k:h,b,p:h+'0',n:0};b.own=mo}}}
+ else if(k==='pothat'||k==='panpot'){t.p=k+(n<44?0:1);t.dy=n<4?2:0;t.dx=n>14&&n<34?[1,1,-1,-1][n>>2&3]:0;if(n===10)say(pick(['Who turned off the light?','Is it night?','Hello?']),1700);if(n===46){seen(k);hearts(4);a.joy=clamp(a.joy+4);bond(1);snd('pop')}if(n===56)say(pick(['Oh. There you are.','Nice hat.','Nobody saw that.']),1700);
+  if(n>92){const b=t.b;b.hide=0;b.x=K(P.x)-13;b.y=K(P.y)-66;b.own=null;b.v=0;P.hop=4;end(1200)}}
+ else if(k==='sneeze'){const wx=SP.win[0]+37,wy=SP.win[1]+34,nx=K(P.x)-4,ny=K(P.y)-27;P.flip=-1;
+  if(n<26){const q=n/26;t.f='look';t.leaf=[wx+(nx-wx)*q+Math.sin(n*.5)*7*(1-q),wy+(ny-wy)*q,n>>2&1]}
+  else if(n<50){t.leaf=[nx,ny,0];t.f=n<34?'look':'hmph';t.dy=n>36?-1:0;t.dx=n>40?(n&1):0;if(n===30)say('Ah... ah...',1100)}
+  else{t.leaf=null;if(n===50){sayQ=[];sayT=0;say('CHOO!',1100);cry(a,'jump',1,4);buzz(50);for(let i=0;i<9;i++)add(i%3?'puff':'leaf',P.x-6,P.y-20,rnd(-1.7,-.5),rnd(-.7,.4),20,'#7fb765')}t.f='';t.p='tumble'+(1+(n/4&1));if(n===76)say(pick(['Bless me.','That was the leaf.']),1500);if(n>92){a.joy=clamp(a.joy+3);hearts(3);P.hop=4;end(1200)}}}}
+// Stroking the pet always wins from a show
+function showRub(p,d){if(!mo||!SHOW[mo.k]||!down||!onPet(p))return;down.rb=(down.rb||0)+d;if(down.rb>9){done();P.hop=0;P.tx=P.x}}
+// Before the room is drawn: things without a show find their own way home
+function looseTick(){if(looseOf!==A().sp||sq||mode==='hide'||mode==='game'||mo&&(mo.k==='use'||mo.k==='peep')){loose={};looseOf=A().sp}
+ for(const k in jig)if(++jig[k]>16)delete jig[k];if(fallStar&&++fallStar>30)fallStar=0;
+ for(const k in loose){const b=loose[k],[hx,hy]=home0(k);if(b.own&&b.own===mo)continue;b.own=null;b.hide=0;b.tip=0;const dx=hx-b.x,dy=hy-b.y;
+  if(k==='pot'){b.x+=dx*.2;b.y+=dy*.2;b.a=Math.max(0,b.a-.15);if(Math.abs(dx)+Math.abs(dy)<2){delete loose[k];jig.shelf=9;snd('tap',{g:.5})}continue}
+  if(dy>.5){b.v+=.7;b.y+=b.v;if(b.y>=hy){b.y=hy;b.v=b.v>2.4?-b.v*.5:0;if(b.v)snd('bounce',{g:.35})}}else{b.y=hy-(k==='mouse'&&A().sp!=='redpanda'?fr&1:0);b.v=0}
+  const s=Math.min(Math.abs(dx),k==='mouse'?3:2.6);b.dir=Math.sign(dx)||-1;b.x+=Math.sign(dx)*s;if(k==='yarn'||A().sp==='redpanda')b.a+=Math.sign(dx)*s/11;if(!s&&b.y>=hy-1)delete loose[k]}}
+const jx=k=>jig[k]?Math.round(Math.sin(jig[k]*1.5)*(17-jig[k])/8):0;
+// A room thing at its place, shaken when it was just tapped. Things that are out are drawn by looseDraw
+function thing(n,k,at){if(k!=='shelf'&&loose[k])return;hdPut(g,own(k==='shelf'&&loose.pot?'shelf0':n),at[0]+jx(k),at[1],roomKey())}
+const roomKey=()=>A().room||kit().room||S.room||cfg.room;
+// Things on the move, in front of the pet. Turned by quarters, so every pixel stays whole
+function looseDraw(){for(const k in loose){const b=loose[k];if(b.hide)continue;const e=hdImg(own(k==='pot'?'shelf':k),roomKey());if(!e)continue;const h=k==='pot'?Math.min(17,e.y+e.h)-e.y:e.h,q=((Math.round(b.a)%4)+4)%4,w=e.w,cx=Math.round(b.x+e.x+w/2+(b.tip||0)),cy=Math.round(b.y+e.y+h/2);
+  if(k!=='pot'){g.fillStyle='rgba(90,40,50,.2)';const f=Math.round(home0(k)[1]+e.y+e.h);g.fillRect(cx-(w>>1)+2,f-1,w-4,2)}
+  g.save();g.translate(cx,cy);if(k==='mouse'&&A().sp!=='redpanda'){if(b.dir>0)g.scale(-1,1)}else g.rotate(q*Math.PI/2);g.drawImage(e.c,0,0,w,h,-(w>>1),-(h>>1),w,h);g.restore()}
+ if(mo&&mo.leaf){const[x,y,f]=mo.leaf.map(Math.round);rect('#3f7a42',x-4,y-1,9,4);rect('#7fb765',x-3,y-(f?1:0),7,2);rect('#a9d684',x-2,y,3,1);rect('#3f7a42',x+5,y+(f?-1:1),2,1)}}
+// The falling star, behind the window frame
+function starDraw(){if(!fallStar||fallStar>22)return;const[x,y,r]=kit().glass||[37,34,30],R0=Math.min(r,20);g.save();g.beginPath();g.rect(SP.win[0]+x-R0,SP.win[1]+y-R0,R0*2,R0*2);g.clip();const X=SP.win[0]+x-R0+fallStar*2,Y=SP.win[1]+y-R0+3+fallStar;for(let i=0;i<9;i++)rect(i<2?'#ffffff':i<5?'#ffe9a0':'#a9a4d8',X-i*2,Y-i,2,1);rect('#fff',X-1,Y-1,3,3);g.restore()}
+// ---- the egg nest: the pet carries something to it on every day with a visit, and after the last one there is an egg
+// S.nest: sp = the kind of egg that is coming, n = visit days so far, seen = how many of those things she has watched it bring, over = days a finished nest was left alone.
+// A missed day never takes anything away. NEXT[sp].n is the number of days, so later eggs (from walks, from places) can use the same nest with their own goal.
+const nestGoal=()=>Object.keys(NEXT).find(sp=>!S.eggs.includes(sp)&&!S.pets.some(p=>p.sp===sp))||'',nestOpen=s=>s.pets.length>1||!TRY&&!!s.pets[0].born;
+function nestNow(){const sp=nestGoal(),q=S.nest;if(!sp)return null;if(!q||q.sp!==sp)S.nest={sp,n:q?0:Math.min(S.st.streakBest||0,NEXT[sp].n-1),seen:0,over:0,hint:''};return S.nest}
+function nestDay(){const q=nestNow();if(!q)return;if(q.n<NEXT[q.sp].n)q.n++;else if(++q.over>1)nestEgg()}
+function nestEgg(){const q=nestNow();if(!q)return;S.eggs.push(q.sp);S.nest=null;settle()}
+const nestNew=()=>{const q=nestNow();return!!q&&q.seen<q.n},nestLeft=q=>{const l=NEXT[q.sp].n-q.n;return l>1?l+' more days':l===1?'One more day':'Today is the day!'};
+// Which drawing: 1 twigs, 2 moss, 3 flowers. A longer goal spreads the same three over its days
+const nestPic=(k,q)=>k<=0?0:!q?3:Math.max(1,Math.min(3,Math.round(k*3/NEXT[q.sp].n)));
+// Where everything stands. x, y of the nest is the middle of its opening; the pet's is its feet
+function nestAt(){const X=gDX(HW,HH),Y=gDY(HW,HH);return UP?{x:48+X,y:182+Y,sx:50+X,sy:98+Y,px:100+X,py:236+Y,in:HW+30,sm:[16+X,232+Y]}:{x:122+X,y:103+Y,sx:122+X,sy:26+Y,px:203+X,py:136+Y,in:HW+30,sm:[83+X,108+Y]}}
+const nMade=new Map();
+function nPut(n,x,y,snow){if(!snow){hdPut(g,n,x,y);return}const e=hdImg(n);if(!e)return;let c=nMade.get(n);if(!c){if(/land/.test(n)){c=el('canvas');c.width=e.w;c.height=e.h;const t=c.getContext('2d'),m=new Map();t.drawImage(e.c,0,0);const d=t.getImageData(0,0,e.w,e.h),q=d.data;for(let i=0;i<q.length;i+=4){const k=q[i]<<16|q[i+1]<<8|q[i+2];let v=m.get(k);if(v===undefined){v=parseInt(gSnowCol('#'+k.toString(16).padStart(6,'0')).slice(1),16);m.set(k,v)}q[i]=v>>16;q[i+1]=v>>8&255;q[i+2]=v&255}t.putImageData(d,0,0)}else c=snowOn(e.c,3);nMade.set(n,c)}g.drawImage(c,Math.round(x)+e.x,Math.round(y)+e.y)}
+// The little one in the garden. It bobs a gift above itself when there is something new to see
+function nestThing(w){const[x,y]=nestAt().sm,q=nestNow(),k=nestPic(q?q.seen:3,q);return[{y,f(){if(k){gardenShadow(g,x,y,13,w);nPut('ne_g'+k,x-17,y-35,w.snow)}if(nestNew()&&!peeking){const b=y-(k?30:22)+Math.round(Math.sin(fr*.18)*2);gBlobInk(x,b);hdPut(g,'f_ne'+nestPic(q.n,q),x-9,b-9)}}}]}
+const gBlobInk=(x,y)=>{g.fillStyle='#4a2b33';gBlob(g,x,y,12,11);g.fillRect(x-1,y+12,3,2);g.fillStyle='#fffaf0';gBlob(g,x,y,11,10);g.fillRect(x-1,y+11,3,1)};
+let nst=null,nestHintAt=0;
+const nestPet=()=>A().born&&isHD(A().sp)?A():S.pets.find(p=>p.born&&isHD(p.sp))||S.pets.find(p=>p.born);
+function nestIn(){const p=nestPet();if(!p||nst||sec)return;if(yd.sc)over();if(pebble)pebbleOff();const q=nestNow(),bring=nestNew();for(const e of yd.ps){e.it=null;e.climb=0;e.up=0}if(bring)p.asleep=false;yd.snack=null;yd.fly=null;yd.flyAt=now()+6e4;parts=[];sayQ=[];sayT=0;$('say').style.opacity=0;touchAt=now();buzz(12);
+ nst={p,n:0,k:'',hop:0,vh:0,bring,sp:q?q.sp:'',had:q?q.seen:3,to:q?q.n:3,q:q&&{...q}};if(!bring){nst.k='look';if(p.asleep)say('Zzz...',2500);else say(q?nestLeft(q):'No new egg yet',4000)}bar()}
+function nestOut(){const q=nst;if(!q)return;nst=null;parts=[];sayQ=[];sayT=0;$('say').style.opacity=0;touchAt=now();const e=yd&&yd.ps.find(o=>o.p===q.p);if(e){const m=nestAt().sm;e.x=e.tx=clamp(m[0]+34,yd.q.x0,yd.q.x1);e.y=e.ty=clamp(m[1],yd.q.y0,yd.q.y1);e.rest=now()+1500}bar();save()}
+// Leaving halfway changes nothing: the next time it simply brings it again
+function nestDone(q){if(q.done)return;q.done=true;const s=nestNow();if(!s||s.sp!==q.sp)return;s.seen=q.to;if(s.n>=NEXT[s.sp].n&&q.to>=s.n){q.egg=1;nestEgg()}else save()}
+const nestEggPet=q=>S.pets.findIndex(p=>p.sp===q.sp&&!p.born);
+function nestGo(){const i=nestEggPet(nst);nestOut();if(i>=0)turnTo(i)}
+function nestTap(p){const q=nst,N0=nestAt(),x=p.x*KX,y=p.y*KX;touchAt=now();if(q.k!=='look'){if(q.n>8&&q.k!=='sit')q.n=Math.max(q.n,q.skip||0);return}
+ if(q.egg){if(Math.abs(x-N0.x)<50&&y>N0.y-46&&!UP)nestGo();else if(!UP)nestOut();else{q.vh=3;hearts(3,x/KX,y/KX)}return}
+ if(Math.abs(x-(q.px||N0.px))<26&&y>N0.py-64||Math.abs(x-N0.x)<48&&y>N0.y-12){if(q.p.asleep)return;if(q.hop<=0)q.vh=3;buzz(8);hearts(2,(q.px||N0.px)/KX,(N0.py-52)/KX);if(!sayQ.length)say(q.q?nestLeft(q.q):'No new egg yet',2200);return}
+ if(!UP)nestOut()}
+const ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+function nestTick(){const q=nst,N0=nestAt(),w=sky(),n=q.n++,p=q.p,final=q.q&&q.to>=NEXT[q.sp].n,sparks=(x,y,k)=>{for(let i=0;i<k;i++)add('spark',x/KX,y/KX,rnd(-1.4,1.4),rnd(-1.6,.2),rnd(14,28),pick(['#ffd45e','#fff','#ffb0c4']))};
+ if(q.hop>0||q.vh){q.hop+=q.vh;q.vh-=.5;if(q.hop<=0){q.hop=0;q.vh=0}}
+ // pose of the pet, what lies in the nest, how the nest shakes
+ let x=N0.px,y=N0.py,look={pose:'sit',face:n%70<3?'blink':'idle',flip:-1},inside=false,pic=nestPic(q.had,q.q),paws=q.had,shake=0,fly=null,egg=null;const carry='ne'+nestPic(q.to,q.q);
+ if(q.k!=='look'){touchAt=now();const t=n;q.skip=t<62?62:0;
+  if(t<34){x=N0.in+(N0.px-N0.in)*t/34;look={pose:'walk',face:'idle',flip:-1,hold:carry};if(t%9===4)snd('tap',{g:.5})}
+  else if(t<48){look={pose:'sit',face:'look',flip:-1,hold:carry};if(t===38&&q.hop<=0){q.vh=2.6;cry(p,'trill',.8,1)}}
+  else if(t<62){const k=(t-48)/14,a=x-22,b=y-24;fly=[a+(N0.x-a)*k,b+(N0.y-6-b)*k-Math.sin(k*Math.PI)*26];look={pose:'reach',face:'happy',flip:-1};if(t===48)snd('whoosh')}
+  else{pic=nestPic(q.to,q.q);paws=q.to;look.face='happy';if(t===62){snd('land');buzz(25);sparks(N0.x,N0.y,16);hearts(3,x/KX,(y-52)/KX)}if(t<68)shake=t%2?1:-1;
+   if(t===74){snd('good');sparks(N0.sx+1+Math.max(0,Math.floor(q.to*3/NEXT[q.sp].n)-1)*12,N0.sy+15,8)}
+   if(!final){nestDone(q);if(t>=90){q.k='look';say(nestLeft(q.q),4500);bar()}}
+   else if(t>=92){const j=t-92;   // it climbs in, sits very still, and is as surprised as anybody
+    if(j<14){const k=j/14;x=N0.px+(N0.x-N0.px)*k;y=N0.py+(N0.y+19-N0.py)*k-Math.sin(k*Math.PI)*30;look={pose:'reach',face:'happy',flip:-1};inside=k>.6;if(j===0)cry(p,'jump',.9,2)}
+    else if(j<78){inside=true;x=N0.x;y=N0.y+19;q.k='sit';look={pose:'sit',face:j<30?'blink':j%24<12?'look':'blink',flip:-1};if(j===14){snd('land');shake=1}if(j>38&&j%16<5){shake=j%2?1:-1;if(j%16===0){snd('egg');buzz(10)}}}
+    else{q.k='look';q.egg0=n;snd('pop');cry(p,'hi',1,5,.3);buzz(60);sparks(N0.x-20,N0.y-20,26);nestDone(q);sayQ=[];sayT=0;say('An egg!',3000);if(!UP)say('Tap it to see its room',4000);setTimeout(()=>{if(nst===q)snd('gift')},350);bar()}}}}
+ if(q.k==='look'){pic=nestPic(q.to,q.q);paws=q.to;if(q.egg){const j=n-(q.egg0||0),k=ease(j/12);inside=true;x=N0.x+22*k;y=N0.y+19-Math.sin(k*Math.PI)*16;look={pose:'sit',face:j<50?'look':j%60<40?'happy':'idle',flip:-1};egg=[N0.x-24*k,N0.y+17-q.hop*.3,j%90<8?j%4<2?1:-1:0]}
+  else if(!q.q&&!p.asleep){inside=true;x=N0.x;y=N0.y+19;look={pose:HDS[kitOf(p.sp).pre+'m_vibe']&&hatOf(p)==='none'?'vibe':'sit',face:n%90<50?'blink':'happy',flip:-1}}
+  if(p.asleep)look={pose:'sleep',face:'blink',flip:-1};if(now()-touchAt>(UP?45000:15000)){nestOut();return yardDraw()}}
+ q.px=x;y-=q.hop;
+ // the picture
+ const air=yardAir(w),gf=fr*.6|0,sd=UP?'front':'back',dx=gDX(HW,HH),dy=gDY(HW,HH),lx=UP?dx-20:dx,sn=w.snow;gardenSky(g,HW,HH,gf,air);
+ for(const[a,b,ax]of[[0,lx,lx],[lx+(UP?176:244),HW,lx+(UP?176:244)]]){if(b<=a)continue;g.save();g.beginPath();g.rect(a,0,b-a,HH);g.clip();g.translate(2*ax,0);g.scale(-1,1);nPut('ne_land_'+sd,lx,dy,sn);g.restore()}nPut('ne_land_'+sd,lx,dy,sn);
+ nPut('ne_sign_'+(q.q&&HDS['ne_sign_'+q.sp]?q.sp:'none'),N0.sx-37,N0.sy-3,sn);if(q.q){const all=NEXT[q.sp].n,on=Math.floor(paws*3/all);for(let i=0;i<3;i++){const pop=q.bring&&n>=74&&n<80&&i===on-1?-2:0;hdPut(g,'ne_paw'+(i<on?1:0),N0.sx+1+i*12-6,N0.sy+[17,14,17][i]-6+pop)}}
+ nPut('ne_crown_'+sd,HW-(UP?136:244),0,sn);const feet=()=>{const e=S.pets.length&&{sp:p.sp,coat:p.coat,size:p.stage,form:p.form,hat:hatOf(p),dirty:p.clean<45,fr:n,...look};hdPet(g,x,y,e)};
+ if(pic){gardenShadow(g,N0.x,N0.y+34,40,air);hdPut(g,'ne_b'+pic,N0.x-62+shake,N0.y-40)}if(egg)hdEggAt(g,q.sp,0,egg[0]-20+egg[2],egg[1]-48);if(inside)feet();if(pic)nPut('ne_f'+pic,N0.x-62+shake,N0.y-40,sn);
+ if(!inside){gardenShadow(g,x,N0.py,22-Math.min(9,q.hop/2|0),air);feet()}if(fly)hdPut(g,'f_'+carry,fly[0]-9,fly[1]-9);
+ // the light. The garden's own light also paints windows and a moon in the wrong place, so at night only its colour is used
+ if(w.night){g.globalCompositeOperation='multiply';g.fillStyle=LIGHT.night;g.fillRect(0,0,HW,HH);g.globalCompositeOperation='source-over';if(egg){g.fillStyle='rgba(255,226,140,.18)';gBlob(g,egg[0],egg[1]-22,34,34)}if(w.rain||w.snow)gardenAir(g,HW,HH,gf,{rain:w.rain,snow:w.snow})}else gardenAir(g,HW,HH,gf,{...air,night:false});
+ if(p.asleep&&fr%46===0)add('z',x/KX,(y-34)/KX,.25,-.4,40);hdParticles()}
+// The first time, and once a day after that, the pet says that it has something
+function nestTell(t){if(t<nestHintAt||mode!=='home'||guiding()||slide||away||WID||TRY||letter||mo||food||sayQ.length||t<sayT)return;nestHintAt=t+700;const q=nestNow(),a=A();if(!q||!nestNew()||q.hint===dayKey()||!a.born||a.asleep||a.cross>0||t-touchAt<2500)return;q.hint=dayKey();
+ say(q.seen?'I found something for the nest!':inYard()?'I want to build a nest!':'Come and see the garden!',3600);if(!inYard()&&!q.seen){say(UP?'Tap the little tree':'Swipe to go outside',3600);dotsT=t+8000}save()}
+if(window.petTest){Object.assign(petTest,{nestIn,nestOut,nestGo,nestDay,nestNow,nestAt});Object.defineProperties(petTest,{nst:{get:()=>nst},line:{get:()=>$('say').textContent}})}
+// ---- growing up
+// a.age: 'baby', 'kitten' (young) or 'grown'. Pets from before this have none, and that means young: an update never changes a pet, it grows on from there.
+// a.gd: days the player came by, in this round. a.bell: wears the bell collar, so those days don't count. a.round: how often it started over. a.furs, a.fur: special furs it earned and the one it wears.
+// a.stage is something else: the old day 4 styles, kept for old saves.
+const BABYDAYS=3,GROWNDAYS=[14,21,30,45,60],FURS=['night','blossom','aurora','honey','rainbow'];
+const ageOf=p=>p.age||'kitten',growDays=p=>p.gd===undefined?BABYDAYS:p.gd,grownAt=(p,r=p.round|0)=>GROWNDAYS[Math.min(r,GROWNDAYS.length-1)],petBy=sp=>A().sp===sp?A():S.pets.find(p=>p.sp===sp);
+LOOKS.age=sp=>{if(growAs!==null)return growAs==='kitten'?'':growAs;const p=petBy(sp);return p&&p.born&&p.age||''};LOOKS.fur=sp=>{const p=petBy(sp);return p&&p.born&&p.fur||''};LOOKS.bell=sp=>{const p=petBy(sp);return!!(p&&p.born&&p.bell)};
+const tiny=p=>p.age==='baby';
+// how many more days the player has to come by before the next age
+const daysLeft=p=>Math.max(1,(tiny(p)?BABYDAYS:grownAt(p))+1-growDays(p));
+function growDay(){for(const p of S.pets)if(p.born&&isHD(p.sp)&&!p.bell&&p.age!=='grown')p.gd=growDays(p)+1}
+const nextAge=p=>p.bell||p.age==='grown'||!isHD(p.sp)?'':tiny(p)?growDays(p)>BABYDAYS?'kitten':'':growDays(p)>grownAt(p)?'grown':'';
+const FILMS={midnight:{kitten:'sneeze',grown:'stretch',baby:'smallc'},redpanda:{kitten:'fluff',grown:'boo',baby:'smallp'}};
+let growWait=0;// ticks of quiet time in its own room. It only grows while somebody is there to see it
+let growAs=null;// draws the pet at another age for a moment
+const growFree=a=>hd&&!WID&&!away&&!slide&&mode==='home'&&!inYard()&&a.born&&!a.asleep&&!(a.cross>0)&&!mo&&!sq&&!food&&!letter&&!held()&&S.tut===1;
+// When it is time, it shimmers and asks for a tap. The tap starts it
+function growTick(){const a=A();if(!nextAge(a)||!growFree(a)){growWait=0;return}act=null;P.tx=P.x;idleAt=now()+3000;growWait++;if(fr%9===0)add(fr%2?'spark':'dot',P.x+rnd(-20,20),P.y-rnd(0,40),0,-.45,22,pick(['#ffe9a0','#fff6d8','#ffd45e']));
+ if(growWait%560===30&&!(sayT>0)&&!sayQ.length){P.hop=4;say(growWait<560?'Something tickles...':'It tickles so much!',2200);say('Tap me!',2600)}}
+function growTap(){const a=A(),to=nextAge(a);if(!to||!down||!growFree(a)||!onPet(down))return false;down=null;act=null;growStart(to);return true}
+// ---- the big moment: its own funny start, then light gathers, it curls up into a ball of light that rocks and swells, and out comes the new one
+const EVO={glow:0,curl:1300,ball:2000,burst:4500,shape:4650,fill:5500,show:6300,fade:9300,end:9900};
+const EVOSND=[[0,'glow'],[2000,'egg',{r:.9}],[2750,'egg',{r:1.05}],[3400,'egg',{r:1.2}],[3950,'crack'],[4500,'poof'],[4650,'grown']];
+function growStart(to,was){const a=A(),film=(FILMS[a.sp]||{})[to],T=GROWFILM[film]||[];act=null;fly=null;P.x=P.tx=clamp(P.x,L+30,R-30);P.hop=0;P.flip=-1;$('bar').hidden=true;sayQ=[];sayT=0;$('say').style.opacity=0;if(S.want){a.want=S.want;S.want=null}
+ const from=was?was.age:ageOf(a),fur0=was?was.fur:a.fur||'',o={sp:a.sp,coat:a.coat,hat:hatOf(a),flip:-1,fr:20};
+ mo={k:'grow',p:'sit',n:0,to,from,fur0,film,T,t0:now(),pre:T.reduce((s,q)=>s+q[1],0),si:0,o,a:evoPic({...o,hat:'none',face:'blink',fur:fur0,bell:0},from),b:evoPic({...o,hat:'none',pose:'sit',face:'happy',fur:a.fur||'',bell:a.bell},to)};cry(a,'ask',.9,3)}
+const asAge=(age,f)=>{const w=growAs;growAs=age;try{return f()}finally{growAs=w}};
+function evoPic(o,age){const mk=()=>{const c=el('canvas');c.width=132;c.height=132;return c},c=mk(),w=mk(),t=w.getContext('2d');asAge(age,()=>hdPet(c.getContext('2d'),66,122,o));t.drawImage(c,0,0);t.globalCompositeOperation='source-in';t.fillStyle='#fff3cf';t.fillRect(0,0,132,132);return{c,w}}
+function growStep(){poked=now();const t=now()-mo.t0-mo.pre;if(t<0&&t>-mo.pre-5e3)return;if(t<0||t>=EVO.end){grew(mo.to);return}
+ while(mo.si<EVOSND.length&&t>=EVOSND[mo.si][0]){const q=EVOSND[mo.si++];snd(q[1],q[2]);if(q[0]>=2000)buzz(q[1]==='poof'?90:25)}
+ if(t>=EVO.shape&&!mo.party){mo.party=1;confetti(50)}
+ if(t>=EVO.show&&!mo.said){mo.said=1;cry(A(),'hi',1,5);say(growSaid(A(),mo.to),3000)}}
+const growSaid=(a,to)=>to==='kitten'?a.name+' grew!':to==='grown'?a.name+' is all grown up!':'Hello again, little one!';
+// a round spot made of whole pixels
+function disc(x,y,r,c,g=G0){g.fillStyle=c;x=Math.round(x);y=Math.round(y);for(let j=-Math.floor(r);j<=r;j++){const w=Math.round(Math.sqrt(Math.max(0,r*r-j*j)));if(w)g.fillRect(x-w,y+j,w*2,1)}}
+function rays(x,y,n,turn,len,wide,c,g=G0){g.fillStyle=c;for(let i=0;i<n;i++){const a=turn+i*2*Math.PI/n;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a-wide)*len,y+Math.sin(a-wide)*len);g.lineTo(x+Math.cos(a+wide)*len,y+Math.sin(a+wide)*len);g.fill()}}
+const G0=g;
+const twinkle=(x,y,big,c,g=G0)=>{x=Math.round(x);y=Math.round(y);g.fillStyle=c;g.fillRect(x-(big?2:1),y,big?5:3,1);g.fillRect(x,y-(big?2:1),1,big?5:3);if(big){g.fillStyle='#fffdf2';g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3)}};
+function growDraw(x,y){const T=now()-mo.t0,t=T-mo.pre,E=EVO,ez=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},a=A();g.imageSmoothingEnabled=false;
+ if(t<0){let q=T,i=0;while(i<mo.T.length-1&&q>=mo.T[i][1])q-=mo.T[i++][1];const w=LOOKS.now;LOOKS.now=mo.fur0;hdPut(g,'gm_'+mo.film+mo.T[i][0],x,y);LOOKS.now=w;return}
+ const gone=ez((t-E.fade)/(E.end-E.fade)),dim=.78*ez(t/900)*(1-gone),lift=12*ez((t-300)/1200)*(1-ez((t-E.fill)/600)),cy=y-32-lift,small=mo.to==='baby';
+ g.fillStyle='rgba(44,26,74,'+dim+')';g.fillRect(0,0,HW,HH);
+ // slow specks all over the dark
+ if(dim>.3)for(let i=0;i<16;i++){const X=(i*97+31)%HW,Y=((i*53+17)%HH+HH-(t/40*(1+i%3))%HH)%HH;if((t/180+i*3|0)%5)rect(i%3?'#b79be0':'#ffe9a0',Math.round(X),Math.round(Y),1,1)}
+ const put=(c,sx,sy,al,dy=0)=>{g.globalAlpha=al;const w=Math.round(132*sx),h=Math.round(132*sy);g.drawImage(c,Math.round(x-66*sx),Math.round(y-lift+dy-122*sy),w,h);g.globalAlpha=1};
+ if(t<E.ball){// light comes flying in from everywhere
+  const k=ez(t/E.curl);for(let i=0;i<22;i++){const q=(t/900+i*.137)%1,an=i*2.4+q*1.6,r=100*(1-q)*(1-q)+6;twinkle(x+Math.cos(an)*r,cy+Math.sin(an)*r*.8,i%3===0,i%2?'#ffd45e':'#fff0b8')}
+  if(t<E.curl){disc(x,cy,34*k,'rgba(255,236,170,.16)');disc(x,cy,26*k,'rgba(255,236,170,.2)');const j=t>700&&(t/50|0)%2?1:0;g.save();g.translate(j,0);put(mo.a.c,1,1,1);put(mo.a.w,1,1,k);g.restore()}
+  else{const q=ez((t-E.curl)/(E.ball-E.curl)),s=1-.62*q;put(mo.a.w,s,s,1,-22*q);disc(x,cy,17*q,'#fff3cf')}}
+ else if(t<E.shape){const k=(t-E.ball)/(E.burst-E.ball),r0=small?25:16,r1=small?13:27,beat=Math.max(0,Math.sin(k*k*Math.PI*9)),r=r0+(r1-r0)*ez(k)+beat*2.4,X=x+Math.sin(k*k*Math.PI*18)*(2+k*2.5);
+  rays(X,cy,8,t/900,30+k*110,.05+k*.09,'rgba(255,224,140,'+(.1+k*.3)+')');
+  for(let i=0;i<3;i++){const q=(k*3.2+i/3)%1;g.strokeStyle='rgba(255,240,200,'+(1-q)*.5+')';g.lineWidth=2;g.beginPath();g.arc(X,cy,r+q*46,0,7);g.stroke()}
+  disc(X,cy,r+5,'rgba(255,226,140,.35)');disc(X,cy,r+1,'#ffd45e');disc(X,cy,r-1,'#ffeeb0');disc(X-r*.2,cy-r*.22,r*.62,'#fffbea');
+  for(let i=0;i<7;i++){const q=t/420+i*.9;twinkle(X+Math.cos(q)*(r+9),cy+Math.sin(q)*(r+9)*.45*(i%2?1:-1),i%2,i%2?'#ffffff':'#ffe27a')}
+  if(t>=E.burst){g.fillStyle='rgba(255,252,240,.95)';g.fillRect(0,0,HW,HH)}}
+ else{const s=(t-E.shape)/650,o=s>=1?1:1-Math.pow(1-s,2)*.55+Math.sin(s*Math.PI)*.14,show=1-gone;
+  rays(x,cy,10,t/2600,220,.16,'rgba(255,214,110,'+.26*show+')');rays(x,cy,10,-t/3400,220,.05,'rgba(255,246,214,'+.3*show+')');disc(x,cy,44,'rgba(255,240,190,'+.18*show+')');
+  if(t<E.show){const k=ez((t-E.fill)/(E.show-E.fill)),h=Math.round(132*k);put(mo.b.w,o,o,1);if(h)g.drawImage(mo.b.c,0,132-h,132,h,Math.round(x-66),Math.round(y-lift-122)+132-h,132,h)}
+  else{const u=t-E.show,hop=u<1500?Math.abs(Math.sin(u/1500*Math.PI*3))*7:0,arms=u<1500;asAge(mo.to,()=>hdPet(g,x,y-Math.round(hop),{...mo.o,fr,pose:arms?'reach':'sit',face:fr%80<4?'blink':'happy',wag:1,fur:a.fur||'',bell:a.bell}))}
+  for(let i=0;i<12;i++){const q=(t/1400+i*.083)%1,an=i*2.4;if(show>.4)twinkle(x+Math.cos(an)*(24+q*70),cy+Math.sin(an)*(20+q*46),i%3===0&&q<.7,i%2?'#ffe27a':'#ffffff')}
+  if(t<E.shape+260){g.fillStyle='rgba(255,252,240,'+(1-(t-E.shape)/260)+')';g.fillRect(0,0,HW,HH)}}}
+function grew(to){const a=A(),m=mo;mo=null;a.age=to;(a.grew=a.grew||[]).push({to,from:m.from,t:now(),r:a.round|0,f:a.fur||'',f0:m.fur0});if(a.grew.length>30)a.grew.shift();idleAt=now()+6000;face('happy',3500);if(to==='grown')earn(25);bond(3);const f=a.gift;delete a.gift;save();growShow(a.grew[a.grew.length-1],f)}
+// ---- the keepsake, shown right after and kept with the moments
+const GREWN={kitten:'Not a baby any more',grown:'All grown up',baby:'Small again'};
+function grewCv(e,sp){const F=cvOf(132,100);F.imageSmoothingEnabled=false;F.fillStyle='#46306e';F.fillRect(0,0,132,100);rays(86,58,12,.1,130,.13,'rgba(255,214,110,.35)',F);disc(86,56,40,'rgba(255,240,190,.25)',F);for(const[x,y,b]of[[10,12,1],[30,28,0],[52,10,0],[122,14,1],[114,34,0],[8,46,0],[46,40,1]])twinkle(x,y,b,'#ffe27a',F);F.fillStyle='#6a4a94';F.fillRect(0,88,132,12);
+ const p=A(),o={sp,coat:p.coat,hat:'none',bell:0,flip:-1,fr:20};asAge(e.from,()=>hdPet(F,32,94,{...o,fur:e.f0||'',face:'idle'}));asAge(e.to,()=>hdPet(F,88,92,{...o,fur:e.f||'',face:'happy'}));return F.canvas}
+function growShow(e,gift,back){const a=A(),k=persona(a),d=new Date(e.t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+ card(GREWN[e.to],back?d:e.to==='grown'?(k?'What '+persAn(k)+'! ':'')+'This picture is in the book now.':e.to==='kitten'?'Big enough for the furniture and all outfits now.':'One more star'+(gift?' and the '+FUR[gift].n+' fur':'')+'. Hello again, '+a.name+'.',[[back?'Back':'Aww',()=>{home();if(back)menu('moments')}]]);$('menu').hidden=true;const n=$('note');n.classList.add('item');n.prepend(copyCv(grewCv(e,a.sp),UP?.8:.72))}
+function grewCards(){const a=A();if(!isHD(a.sp)||!drawn(a.sp))return[];const l=(a.grew||[]).slice(-9).map(e=>({c:bookCv(grewCv(e,a.sp)),t:GREWN[e.to],f:()=>{growShow(e,'',1);return''}}));if(a.age!=='grown')l.push({c:petCv({species:a.sp,coat:a.coat,hat:'none',bell:0,fur:''},1),t:'???',f:()=>growLine(a)});return l}
+// Starting over: small again, slower each time, with a star and a special fur to show for it
+function startOver(){const a=A();if(a.age!=='grown'||mo)return;const was=a.fur||'';home();a.round=(a.round|0)+1;a.gd=1;a.bell=0;const f=FURS[a.round-1];a.furs=a.furs||[];if(f&&!a.furs.includes(f)){a.furs.push(f);a.fur=f;a.gift=f}a.age='baby';P.x=P.tx=(L+R)/2;act=null;food=null;save();growStart('baby',{age:'grown',fur:was})}
+function askOver(){const a=A(),n=(a.round|0)+1,f=FURS[n-1];card('Be a baby again?',a.name+' becomes small and grows up once more. That takes '+grownAt(a,n)+' days this time. '+(f?'You get a star and the '+FUR[f].n+' fur. ':'You get another star. ')+'Its name, your friendship and all your things stay.',[['Not now',()=>{home();menu('stats')}],['Yes!',startOver]])}
+const noDays=n=>n+(n===1?' day':' days');
+const growLine=p=>{const k=tiny(p)?'Baby':'Young';return p.age==='grown'?'Grown up':p.bell?k+'. The bell keeps it small':nextAge(p)?'Ready to grow! Give it a tap':daysLeft(p)===1?k+'. Something is about to happen':k+(tiny(p)?'. Bigger in ':'. Grown up in ')+noDays(daysLeft(p))};
+function starsTag(n){const s=el('b','tag stars'),m=Math.min(n,5),e=hdImg('star');for(let i=0;i<m;i++){const c=el('canvas');c.width=e.w;c.height=e.h;c.getContext('2d').drawImage(e.c,0,0);c.style.cssText='width:calc(var(--f)*12);height:auto';s.append(c)}if(n>5)s.append(el('i','','x'+n));return s}
+// What it wears beside its hat: the bell collar and its special furs, on the outfits page
+function wearCards(){const a=A(),o={species:a.sp,coat:a.coat,size:a.stage,form:a.form,hat:a.hat};if(!isHD(a.sp)||!drawn(a.sp))return[];
+ return[{own:true,on:!!a.bell,c:petCv({...o,hat:'none',bell:1}),n:'Bell collar',use:()=>{a.bell=a.bell?0:1;if(a.bell&&a.age!=='grown')wearNote=a.name+' stays this small while it wears the bell. Take it off and it grows on.'}},
+  ...(a.furs||[]).map(f=>({own:true,on:a.fur===f,c:petCv({...o,bell:0,fur:f}),n:FUR[f].n,use:()=>{a.fur=a.fur===f?'':f}}))]}
+let wearNote='';
+const wearSaid=()=>{const t=wearNote;wearNote='';if(t)card(t,'',[['Okay',()=>{home();page.dep='hats';menu('shop')}]]);return!!t};
+if(window.petTest)Object.assign(petTest,{growDay,nextAge,growTick,startOver,askOver,growStart,growTap,grewCv,growShow,EVO,ageOf,daysLeft,growLine,LOOKS,set growWait(v){growWait=v}});
 layout();tl=now();if(WID){home();running=false}else if(mine()){home();hello();loop();if(!petFile()&&!A().born)say('Rub the egg to warm it',5000)}else{away=true;leaveRoom()}if(TRY&&parent!==window)parent.postMessage('ready','*');
 }
