@@ -1,9 +1,9 @@
 // Shared art: everything is drawn from code onto a small pixel grid, then scaled up.
-const SPECIES={midnight:'Black cat',cat:'Cat',bunny:'Bunny',dog:'Dog',bear:'Bear',frog:'Frog',axolotl:'Axolotl',penguin:'Penguin',fox:'Fox',hamster:'Hamster',dragon:'Dragon'};
-const STARTERS=Object.keys(SPECIES).filter(k=>k!=='dragon');
+const SPECIES={midnight:'Black cat',cat:'Cat',bunny:'Bunny',dog:'Dog',bear:'Bear',frog:'Frog',axolotl:'Axolotl',penguin:'Penguin',fox:'Fox',hamster:'Hamster',dragon:'Dragon',redpanda:'Red panda'};
+const STARTERS=Object.keys(SPECIES).filter(k=>k!=='dragon'&&k!=='redpanda');
 // Goals hand out the other eggs, in this order. The dragon is secret: only a gift from the sender page unlocks it.
 const GOALS=[{k:'streakBest',n:3,t:'Visit 3 days in a row'},{k:'caught',n:60,t:'Catch 60 hearts'},{k:'baths',n:6,t:'Give 6 baths'},{k:'grown',n:1,t:'Raise a pet to grown-up'},{k:'read',n:8,t:'Read 8 letters'},{k:'peek',n:12,t:'Guess right 12 times in Which way'},{k:'wish',n:15,t:'Grant 15 wishes'},{k:'spark',n:1,t:'Raise a Sparkle grown-up'},{k:'grown',n:3,t:'Raise 3 grown-ups'}];
-const eggGoal=(sp,starter)=>sp==='dragon'?null:GOALS[STARTERS.filter(k=>k!==starter).indexOf(sp)];
+const eggGoal=(sp,starter)=>sp==='dragon'||sp==='redpanda'?null:GOALS[STARTERS.filter(k=>k!==starter).indexOf(sp)];
 const FORMS={sparkle:'Sparkle',sunny:'Sunny',rascal:'Rascal'};
 const NAMES=['Pip','Noodle','Biscuit','Bean','Olive','Pepper','Waffle','Tofu','Poppy','Fudge','Kiwi','Miso','Pudding','Clover','Nori','Peanut','Ziggy','Mango','Dumpling','Button'];
 const PRICE={bow:15,flower:15,beanie:30,party:30,scarf:40,crown:80,halo:100,room:60,berry:90,frog:90,bee:110,shark:140};
@@ -12,7 +12,7 @@ const COATS={cream:['#fff0d2','#f0cfa0','#fffaf0','#5b3a3a','#f7a8a0'],peach:['#
 rose:['#ffb3c7','#ee87a6','#ffe3ea','#5e2a48','#ff7d9d'],mint:['#a9e8bf','#70c79a','#e4fbe6','#24504a','#ff9fa0'],
 sky:['#a9d6f7','#76acdf','#e6f5ff','#2a3f6b','#ff9fb5'],cocoa:['#b98263','#935c48','#e8c3a0','#3f2430','#f0a08c'],ink:['#5d587c','#423d60','#8d88ae','#1d1a33','#f590a8']};
 // Animals with colours of their own, whatever coat is picked: main, shade, belly, outline, accent, eyes
-const OWN={midnight:['#393445','#262230','#f6f1ff','#0f0c17','#ff93ad','#6fe0cc']};
+const OWN={midnight:['#393445','#262230','#f6f1ff','#0f0c17','#ff93ad','#6fe0cc'],redpanda:['#cf6238','#93402a','#fff1e0','#3a1a1c','#f7a8a0']};
 const ROOMS={peach:['#ffd9b8','#ffcaa0','#c9785c','#a95d4b','#ff8c7a','#fff3e0'],mint:['#c5ead6','#b0dec6','#7a9a78','#5f8064','#ff9d8a','#f5fff5'],
 lilac:['#dccbf5','#cdb8ec','#8a6bab','#6f528f','#ffa9c4','#fbf5ff'],night:['#465184','#3b4574','#5a4470','#463559','#ffc36b','#dfe6ff']};
 const PAL={r:'#f0506a',R:'#b92f50',g:'#5fb865',G:'#3c8a55',y:'#ffd45e',Y:'#eda63c',w:'#ffffff',c:'#fbe9cf',b:'#b9753f',B:'#7d4730',k:'#3b2540',p:'#ff9fb8',P:'#e06f93',o:'#ff9860',s:'#8fd3f5',S:'#5aa7dc',n:'#2f4a45',l:'#c9bdf0',L:'#9384cf'};
@@ -41,8 +41,8 @@ parcel:['BBBBBrrBBBBB','BbbbbrrbbbbB','rrrrrrrrrrrr','BbbbbrrbbbbB','Bbbbbrrbbbb
 gift:['..rr....rr..','...rr..rr...','.LLLLrrLLLL.','.LLLLrrLLLL.','..lllrrlll..','..lllrrlll..','..lllrrlll..','..LLLrrLLL..'],
 letter:['PPPPPPPPPPPPPP','PwPppppppppPwP','PwwPppppppPwwP','PwwwPprrpPwwwP','PwwwwrrrrwwwwP','PwwwwwrrwwwwwP','PwwwwwwwwwwwwP','PwwwwwwwwwwwwP','PPPPPPPPPPPPPP']};
 const FOODS=['strawberry','sushi','cookie','pizza','boba','dumpling'];
-const HATS=['none','bow','flower','beanie','party','crown','scarf','halo','berry','frog','bee','shark'];
-const HATNAME={none:'Nothing',bow:'Bow',flower:'Flower',beanie:'Beanie',party:'Party hat',crown:'Crown',scarf:'Scarf',halo:'Halo',berry:'Berry suit',frog:'Frog suit',bee:'Bee suit',shark:'Shark suit'};
+const HATS=['none','bow','flower','beanie','party','crown','scarf','halo','berry','frog','bee','shark','pirate'];
+const HATNAME={none:'Nothing',bow:'Bow',flower:'Flower',beanie:'Beanie',party:'Party hat',crown:'Crown',scarf:'Scarf',halo:'Halo',berry:'Berry suit',frog:'Frog suit',bee:'Bee suit',shark:'Shark suit',pirate:'Pirate hat'};
 const DEFAULTS={petName:'Mochi',species:'midnight',coat:'cream',room:'peach',fav:'strawberry',her:'',from:'',since:'',every:6,
 notes:['You make ordinary days feel like a holiday.','Drink some water, pretty lady.','Reminder: somebody is thinking about you right now.']};
 function art(g,name,x,y){const a=ART[name];for(let j=0;j<a.length;j++)for(let i=0;i<a[j].length;i++){const c=PAL[a[j][i]];if(c){g.fillStyle=c;g.fillRect(x+i|0,y+j|0,1,1)}}}
@@ -54,12 +54,12 @@ function petSprite(o){
  const set=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<N&&y<N)G[y*N+x]=c};
  const ell=(cx,cy,rx,ry,c,shade)=>{for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v<=1)set(x,y,shade&&(u*.35+v)>.62?shade:c)}};
  const outline=()=>{const add=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!G[y*N+x]&&((x&&G[y*N+x-1]&&G[y*N+x-1]!==O)||(x<N-1&&G[y*N+x+1]&&G[y*N+x+1]!==O)||(y&&G[y*N+x-N]&&G[y*N+x-N]!==O)||(y<N-1&&G[y*N+x+N]&&G[y*N+x+N]!==O)))add.push(y*N+x);for(const i of add)G[i]=O};
- const b=Z===0,X=23.5,hr=[9.5,11,12.5][Z],hh=[8,9,10][Z],by=[38,37,36][Z],hy=by-[7,8.5,10][Z],sp=o.species,sq=o.step===2?1:0;
+ const b=Z===0,X=23.5,hr=[9.5,11,12.5][Z],hh=[8,9,10][Z],by=[38,37,36][Z],hy=by-[7,8.5,10][Z],panda=o.species==='redpanda',sp=panda?'fox':o.species,sq=o.step===2?1:0;
  // tail + ears sit behind the head
  if(cat)for(let i=0;i<8;i++)ell(X+(b?6:8)+i*.7,by+2-i*(b?.8:1.3)+(wag&&i>3?i-3:0),1.6,1.6,i>5?(mid?B:S):M);
  if(sp==='dog')for(let i=0;i<5;i++)ell(X+(b?6:8)+i*(wag?1.1:.7),by-i*(wag?.7:1),1.8,1.8,M);
  if(sp==='bunny')ell(X+(b?6:9),by+2,2.6,2.6,B);
- if(sp==='fox')for(let i=0;i<9;i++)ell(X+(b?5:7)+i*.9,by+2-i*(wag?.7:1.1),1.6+Math.sin(i/8*3)*1.9,1.6+Math.sin(i/8*3)*1.9,i>6?B:M);
+ if(sp==='fox')for(let i=0;i<9;i++)ell(X+(b?5:7)+i*.9,by+2-i*(wag?.7:1.1),1.6+Math.sin(i/8*3)*1.9,1.6+Math.sin(i/8*3)*1.9,panda?(i%3===2?'#f0b07a':M):i>6?B:M);
  if(sp==='dragon'){for(let i=0;i<8;i++)ell(X+(b?5:7)+i*.9,by+4-i*(wag?.4:.8),2.4-i*.2,2.2-i*.2,i>6?A:M);for(const d of[-1,1])for(let i=0;i<7;i++)for(let k=0;k<7-i;k++)set(X+d*((b?6:8)+i),by-4-i*.6+k-wag,k===0?S:A)}
  if(sp==='axolotl')for(let i=0;i<7;i++)ell(X+7+i,by+3-i*.3-(wag&&i>3?1:0),2.4-i*.2,2.6-i*.1,M);
  const hy0=hy;for(const d of[-1,1]){const x=n=>X+d*n,hy=hy0+(twitch&&d>0?1:0);

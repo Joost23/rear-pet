@@ -43,6 +43,18 @@ p{margin:0}#note small{color:#d9486a;font-size:calc(var(--u)*6.2);margin-top:cal
 .line{position:relative;isolation:isolate;display:flex;align-items:center;gap:calc(var(--f)*4);padding:calc(var(--f)*5) calc(var(--f)*6);font-size:calc(var(--f)*10);line-height:1.05}.line>div{flex:1}.line b{font-weight:400;display:block}.line small{display:block;font-size:calc(var(--f)*8);color:#8a4258;margin-top:calc(var(--f)*2)}.line button{flex:none;min-width:calc(var(--f)*30);height:calc(var(--f)*17);padding:0 calc(var(--f)*2)}
 .photo{font-size:calc(var(--f)*10)!important;padding:calc(var(--f)*3)!important}.photo small{margin-top:calc(var(--f)*11)!important;font-size:calc(var(--f)*8)!important}.up .photo{padding-bottom:calc(var(--f)*9)!important}
 .ver{text-align:center;font-size:calc(var(--f)*8);color:#8a4258;padding:calc(var(--f)*4) 0}
+.safe .line button{min-width:calc(var(--f)*34)}
+/* The settings can be longer than the screen: they scroll, and their frame stays */
+.up #menu.set{max-height:calc(100% - var(--f)*24);overflow-y:auto;touch-action:pan-y;scrollbar-width:none;border:calc(var(--f)*5) solid transparent;border-bottom-width:calc(var(--f)*7);border-image:var(--panel) 5 5 7 fill/calc(var(--f)*5) calc(var(--f)*5) calc(var(--f)*7);image-rendering:pixelated;padding:calc(var(--f)*2) calc(var(--f)*1)}.up #menu.set::before{display:none}.set>*{flex:none}
+/* furniture shop and box */
+.tag{display:flex!important;align-items:center;justify-content:center;gap:calc(var(--f)*2);white-space:nowrap;overflow-wrap:normal}.tag.no{opacity:.45}.tag canvas{flex:none}
+#menu .cards canvas.furn,#menu .cards .tag canvas,#note canvas.furn{image-rendering:pixelated}
+.up #menu .cards.two{grid-template-columns:1fr 1fr}.up #menu .cards.two button{height:calc(var(--f)*51)}
+.up .deps{display:flex;gap:calc(var(--f)*3);height:calc(var(--f)*15);flex:none}.up .deps button{font-size:calc(var(--f)*8);flex:1 1 auto;padding:0 calc(var(--f)*1)}.deps b{font-weight:400!important}
+#note.item{padding:calc(var(--f)*4);justify-content:space-between;font-size:calc(var(--f)*10);align-items:center}#note.item small{margin-top:0;font-size:calc(var(--f)*8)}#note.item .foot{width:100%;margin-top:calc(var(--f)*3);height:calc(var(--f)*20)}
+.up #note.item{bottom:calc(var(--f)*70);padding:calc(var(--f)*9);min-height:calc(var(--f)*140);font-size:calc(var(--f)*13)}.up #note.item small{font-size:calc(var(--f)*9)}
+.one .tag{margin:calc(var(--f)*3) 0}
+#menu.likes .cards b{font-size:calc(var(--u)*4.6);line-height:1}.up #menu.likes .cards b{font-size:calc(var(--f)*6)}
 [hidden]{display:none!important}
 </style></head><body>
 <canvas id="c"></canvas><div id="say"><span></span></div><div class="row" id="bar"></div><div class="row" id="tray" hidden></div><div id="menu" hidden></div><div id="note"></div>
