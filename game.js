@@ -61,6 +61,7 @@ const DAY=864e5,HOUR=36e5,GROW=[0,1,4];// baby from day 0, child from day 1, gro
 let mem={};
 const get=k=>{try{if(TRY)return mem[k]||'';if(N)return N.get(k)||'';return localStorage.getItem(k)||''}catch(e){return mem[k]||''}};
 const put=(k,v)=>{try{if(TRY)mem[k]=v;else if(N)N.set(k,v);else localStorage.setItem(k,v)}catch(e){mem[k]=v}};
+const twice=()=>{try{const v=get('save');if(!TRY&&!WID&&v)put('good',v)}catch(e){}};
 const buzz=ms=>{try{if(!TRY&&N)N.buzz(ms)}catch(e){}};
 const mailbox=()=>{try{const a=JSON.parse(get('mail')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 let cfg=readConfig(get('config'));
@@ -118,9 +119,14 @@ function pass(h){others(h);const a=A();if(!a.born||h<=0)return;h=Math.min(h,72);
   if(a.asleep&&a.energy>=100&&!night){a.asleep=false;if(!off){say('Good morning!');face('happy',1500);bar()}}
   if(!zz&&['food','joy','clean'].some(n=>a[n]<20)){a.low+=d;if(a.low>=3&&slips<2){a.low=0;slips++;if(a.stage<2)a.slip++}}else a.low=Math.max(0,a.low-d);
   h-=d;t+=d*HOUR}}
+const busyMail=()=>!!letter&&(letter.k==='find'||now()-(letter.at||0)<20000);
 const dayKey=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function daysTogether(){const m=/^(\d+)-(\d+)-(\d+)$/.exec(cfg.since);if(!m)return null;const a=new Date(+m[1],m[2]-1,+m[3]),t=new Date();t.setHours(0,0,0,0);const n=Math.round((t-a)/DAY);return n>=0?{n,anniv:n>0&&a.getDate()===t.getDate()&&a.getMonth()===t.getMonth(),y:t.getFullYear()-a.getFullYear()}:null}
-function daily(){if(!A().born||S.day===dayKey())return;S.streak=S.day===dayKey(-1)?S.streak+1:1;S.day=dayKey();growDay();S.st.streakBest=Math.max(S.st.streakBest,S.streak);nestDay();const c=10+Math.min(S.streak,7)*2;earn(c);say('Day '+S.streak+': +'+c+' coins');
+const dayNo=k=>{const q=String(k).split('-').map(Number);return q.length===3&&q.every(n=>n>0)?Math.round(Date.UTC(q[0],q[1]-1,q[2])/864e5):0};
+// The clock went back: nothing is paid until the last paid day has passed. After two more days of visits the pet believes the new date.
+function clockBack(){const d=dayNo(dayKey());if(d>=dayNo(S.day)){S.lag=null;return false}
+ if(!S.lag||d<S.lag[0]){S.lag=[d,0];return true}if(d>S.lag[0])S.lag=[d,S.lag[1]+1];if(S.lag[1]<2)return true;S.lag=null;return false}
+function daily(){if(!A().born||S.day===dayKey()||clockBack())return;if(!S.days)S.days=Math.max(S.st.streakBest||0,S.streak||0,...S.pets.map(p=>p.gd||0));S.days++;S.streak=S.day===dayKey(-1)?S.streak+1:1;S.day=dayKey();growDay();S.st.streakBest=Math.max(S.st.streakBest,S.streak);nestDay();const c=10+Math.min(S.streak,7)*2;earn(c);say('Day '+S.days+' together! +'+c);
  const d=daysTogether();if(d&&d.anniv&&S.anniv!==d.y+cfg.since){S.anniv=d.y+cfg.since;say(d.y+(d.y>1?' years':' year')+' together!',6000);confetti(60);face('happy',5000)}}
 function grow(){const a=A();if(!a.born||a.cross>0)return;const age=(now()-a.born)/DAY,st=age>=GROW[2]?2:age>=GROW[1]?1:0;if(st<=a.stage)return;a.stage=st;if(isHD(a.sp)){if(st===2){S.st.grown++;if(a.slip<=2)S.st.spark++;checkEggs()}save();return}glow=50;buzz(60);
  if(st===2){a.form=a.slip<=2?'sparkle':a.slip<=5?'sunny':'rascal';S.album[a.sp+':'+a.form]=now();S.st.grown++;if(a.form==='sparkle')S.st.spark++;earn(25);say(a.name+(isHD(a.sp)?' has a style now!':' grew up!'),3000);say('A '+(isHD(a.sp)?MOOD[a.form]+' '+kit().kind.split(' ').pop():FORMS[a.form]+' '+SPECIES[a.sp])+'!',4000);if(old())say('Pick a new egg in the book',4000)}
@@ -187,7 +193,7 @@ function menu(tab){$('menu').className='';sayQ=[];sayT=0;$('say').style.opacity=
  else if(tab==='shop'){hint=S.coins+' coins';cards=[...(dep==='hats'?wearCards():[]),...(dep==='rooms'?[]:HATS).filter(k=>(PRICE[k]||k==='none'||S.hats.includes(k))&&isHD(A().sp)?drawn(A().sp)&&!tiny(A())||!SUITS[k]:!SUITS[k]).map(k=>({own:S.hats.includes(k),on:A().hat===k,c:petCv({species:A().sp,coat:A().coat,size:A().stage,form:A().form,hat:k}),n:HATNAME[k],p:PRICE[k],buy:()=>S.hats.push(k),use:()=>{A().hat=k}})),
    ...(dep==='hats'?[]:Object.keys(ROOMS)).filter(k=>k!=='bamboo'||S.rooms.includes(k)).map(k=>({own:S.rooms.includes(k),on:(A().room||kit().room||S.room||cfg.room)===k,c:(()=>{const c=el('canvas');c.width=c.height=48;const t=c.getContext('2d'),q=ROOMS[k];t.fillStyle=q[0];t.fillRect(8,8,32,20);t.fillStyle=q[2];t.fillRect(8,28,32,12);t.fillStyle=q[4];t.fillRect(26,11,10,11);t.fillStyle='#fff';t.fillRect(28,13,6,7);return c})(),n:k[0].toUpperCase()+k.slice(1)+' room',p:PRICE.room,buy:()=>S.rooms.push(k),use:()=>{A().room=S.room=k;bgKey=''}}))].map(o=>({c:o.c,on:o.on,t:o.own?(o.on?'On':'Use'):o.p+' c',f:()=>{if(o.own){o.use();save();if(wearSaid())return;menu('shop');return}if(S.coins<o.p)return o.n+' costs '+o.p+'. You have '+S.coins;if(page.ask!==o.n){page.ask=o.n;return 'Tap again to buy '+o.n}page.ask='';S.coins-=o.p;o.buy();o.use();buzz(30);save();menu('shop')}}))}
  if(tab==='mail'){const l=S.letters;body.className='one';const i=page.mail=clamp(page.mail||0,0,Math.max(0,l.length-1));body.append(el('p','',l.length?l[i].text:'No letters yet'));if(l.length)body.append(el('small','',(l[i].from?'love, '+l[i].from+', ':'')+new Date(l[i].t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})));foot.append(btn('<',()=>{page.mail=i-1;menu('mail')},'Newer'),el('span','',l.length?(i+1)+' of '+l.length:''),btn('>',()=>{page.mail=i+1;menu('mail')},'Older'))}
- if(tab==='stats'){const a=A();body.className='one';body.append(el('p','',a.name+' the '+(isHD(a.sp)?persona(a)?PERS[a.ps].n:kit().kind:(a.form?FORMS[a.form]+' ':'')+SPECIES[a.sp])));const care=a.slip<=2?'Excellent':a.slip<=5?'Good':'Wild';for(const x of[...(isHD(a.sp)?persLines(a):[]),...(isHD(a.sp)?[growLine(a)]:[]),'Age: '+Math.floor((now()-a.born)/DAY)+' days'+(a.stage<2&&!isHD(a.sp)?', grows up on day '+GROW[2]:''),'Care: '+care,...(isHD(a.sp)?[]:['Love: '+Math.floor(a.bond)]),'Coins: '+S.coins+'   Streak: '+S.streak].filter(x=>UP||!isHD(a.sp)||!/^(Age|Care|And a bit)/.test(x)))body.append(el('small','',x));if(isHD(a.sp)){body.insertBefore(pips(FURN.hearts(S,a.sp),2),body.children[1]);if(a.round)UP?body.insertBefore(starsTag(a.round),body.children[1]):body.children[1].append(starsTag(a.round));if(a.age==='grown')foot.append(btn('Start over',askOver,'Start over as a baby'))}}
+ if(tab==='stats'){const a=A();body.className='one';body.append(el('p','',a.name+' the '+(isHD(a.sp)?persona(a)?PERS[a.ps].n:kit().kind:(a.form?FORMS[a.form]+' ':'')+SPECIES[a.sp])));for(const x of[...(isHD(a.sp)?persLines(a):[]),...(isHD(a.sp)?[growLine(a)]:[]),'Age: '+Math.floor((now()-a.born)/DAY)+' days'+(a.stage<2&&!isHD(a.sp)?', grows up on day '+GROW[2]:''),...(isHD(a.sp)?[]:['Care: '+(a.slip<=2?'Excellent':a.slip<=5?'Good':'Wild')]),...(isHD(a.sp)?[]:['Love: '+Math.floor(a.bond)]),'Coins: '+S.coins+'   Streak: '+S.streak].filter(x=>UP||!isHD(a.sp)||!/^(Age|Care|And a bit)/.test(x)))body.append(el('small','',x));if(isHD(a.sp)){body.insertBefore(pips(FURN.hearts(S,a.sp),2),body.children[1]);if(a.round)UP?body.insertBefore(starsTag(a.round),body.children[1]):body.children[1].append(starsTag(a.round));if(a.age==='grown')foot.append(btn('Start over',askOver,'Start over as a baby'))}}
  if(cards.length){const n=UP?wideCards?6:9:3,max=Math.ceil(cards.length/n)-1,i=page[tab]=clamp(page[tab]||0,0,max),sp=el('span','',hint);for(const c of cards.slice(i*n,i*n+n)){const b=btn(c.c,()=>{const r=c.f();if(typeof r==='string')sp.textContent=r});b.append(typeof c.t==='string'?el('b','',c.t):c.t);if(c.on)b.className='on';body.append(b)}
   foot.append(btn('<',()=>{page[tab]=i?i-1:max;menu(tab)},'Back'),sp,btn('>',()=>{page[tab]=i<max?i+1:0;menu(tab)},'Next'))}
  m.append(body);if(foot.childNodes.length)m.append(foot)}
@@ -196,12 +202,12 @@ function hatchNew(sp){leave();const used=S.pets.map(p=>p.name),free=NAMES.filter
 function visit(i){leave();if(!A().born){S.pets.splice(S.act,1);if(i>S.act)i--}S.act=i;const a=A();for(const k of NEEDS)a[k]=Math.max(a[k],65);home();P.hop=8;hearts(8);face('happy',2000);say(a.name+' is back!');save()}
 // ---- letters, gifts and updates
 function petMail(){const t0=cfg.link?cfg.link.t0:0;let n=0;for(const m of mailbox())if(m&&m.id&&!S.got.includes(m.id)&&!(m.at>now())){S.got.push(m.id);if((m.t||0)>=t0){S.inbox.push(m);n++}}if(S.got.length>300)S.got=S.got.slice(-200);if(n)save()}
-function deliver(){const a=A();if(guiding()||letter||sq||mo||mode!=='home'||!a.born||away||inYard()||slide)return;const put=(k,v)=>{letter={k,v,x:P.x>(L+R)/2?L+14:R-24,y:P.y-5};P.hop=6;buzz(25)};
+function deliver(){const a=A();if(guiding()||letter||sq||mo||mode!=='home'||!a.born||away||inYard()||slide)return;const put=(k,v)=>{letter={k,v,at:now(),x:P.x>(L+R)/2?L+14:R-24,y:P.y-5};P.hop=6;buzz(25)};
  if(S.inbox.length){const m=S.inbox[0];put(m.k==='note'?'letter':'gift',m);say(m.k==='note'?'A letter! Tap it':m.k==='item'?giftSay(m):'A present! Tap it');if(hd&&!a.asleep&&!(a.cross>0)){if(persona(a)==='foodie'&&Math.random()<.6){const l=letter;letter=null;persGo('paper','sniff');letter=l}else moment('wave')}return}
  if(!TRY&&N&&N.update){let u='';try{u=N.update()}catch(e){}if(u){try{u=JSON.parse(u)}catch(e){u=0}if(u&&S.skip!==u.build+dayKey()){put('parcel',u);say('A parcel! An update');return}}}
- if(cfg.notes.length&&now()>S.nextNote){let left=cfg.notes.filter(x=>!S.seen.includes(x));if(!left.length){S.seen=[];left=cfg.notes}const t=S.seen.length||S.first?pick(left):left[0];S.first=1;S.seen.push(t);S.nextNote=now()+cfg.every*HOUR;S.inbox.push({id:'',k:'note',text:t,from:cfg.from,t:now()});save()}}
+ const own=ownNotes(cfg.notes);if(cfg.notes.length&&now()>S.nextNote&&!(own&&S.noteDay===dayKey())){S.noteDay=dayKey();let left=cfg.notes.filter(x=>!S.seen.includes(x));if(!left.length){S.seen=S.seen.slice(own?-14:S.seen.length);left=cfg.notes.filter(x=>!S.seen.includes(x))}const t=S.seen.length||S.first?pick(left):left[0];S.first=1;S.seen.push(t);S.nextNote=now()+cfg.every*HOUR;S.inbox.push({id:'',k:'note',text:t,from:cfg.from,t:now()});save()}}
 function card(text,small,btns){const e=$('note');e.classList.remove('item');e.textContent='';e.append(el('p','',text));if(small)e.append(el('small','',small));e.style.fontSize=text.length>150?'calc(var(--u)*5.5)':text.length>80?'calc(var(--u)*6.5)':'';e.style.display='flex';sayQ=[];sayT=0;$('say').style.opacity=0;mode='note';$('bar').hidden=true;e.onclick=btns?null:()=>{home();hearts(8);face('happy',1600)};if(btns){const d=el('div','foot');for(const[t,f]of btns)d.append(btn(t,f));e.append(d)}}
-function openLetter(){const{k,v}=letter;letter=null;buzz(30);if(mo&&mo.k==='wave')mo=null;
+function openLetter(){const{k,v}=letter;letter=null;buzz(30);mo=null;
  if(k==='find'){tend('explorer',2);persFind();S.find='';squishAt=now()+3400;back=now()+15000;S.finds[v]=(S.finds[v]||0)+1;earn(5);hearts(4);say('For you: '+FINDS[v]+'! +5',3000);if(TEASE[v])say(TEASE[v][1],2600);seen('find');hiAsk=now()+7000;hush();planHi();save();return}
  if(k==='parcel'){card('Update ready!',(v.news||'New things for your pet').slice(0,120),[['Later',()=>{S.skip=v.build+dayKey();save();home()}],['Install',()=>{save();card('Installing...','Your pets are safe');try{N.install()}catch(e){home()}}]]);return}
  S.inbox.shift();
@@ -218,9 +224,9 @@ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const hid=$
 cv.onpointermove=e=>{if(!down)return;touched();const p=pos(e),d=Math.hypot(p.x-down.x,p.y-down.y),a=A();showRub(p,d);if(realMove(e)||wMove(e,p))return;down.d+=d;down.x=p.x;down.y=p.y;
  if(mode==='game'){P.tx=clamp(p.x,L+10,R-10);return}
  if(!a.born){if(mode==='home'&&Math.abs(p.x-P.x)<22){a.warm+=d*.12;rub+=d;if(rub>25){rub=0;hearts(1);buzz(10)}if(a.warm>=100)hatch()}return}
- if(hd&&mode==='home'&&!a.asleep&&!food&&!(a.cross>0)&&!letter&&p.y>GY-14&&(mo?mo.k==='aim':!act&&!onPet(p))){if(d<9)down.floor+=d;if(!mo&&down.floor>15)moment('aim');if(mo){mo.x=p.x;P.flip=p.x>P.x?1:-1}return}
+ if(hd&&mode==='home'&&!a.asleep&&!food&&!(a.cross>0)&&!busyMail()&&p.y>GY-14&&(mo?mo.k==='aim':!act&&!onPet(p))){if(d<9)down.floor+=d;if(!mo&&down.floor>15)moment('aim');if(mo){mo.x=p.x;P.flip=p.x>P.x?1:-1}return}
  if(persona(a)==='cuddle'&&mode==='home'&&!mo&&!a.asleep&&!food&&!(a.cross>0)&&!onPet(p)){act=null;P.tx=clamp(p.x,L+24,R-22);idleAt=now()+2500;return}if(!onPet(p)||mode!=='home'&&mode!=='bath'||mo)return;rub+=d;lastRub=now();
- if(mode==='bath'){a.clean=clamp(a.clean+d*.22);if(Math.random()<.5)add('bub',p.x+rnd(-5,5),p.y+rnd(-4,4),rnd(-.2,.2),rnd(-.5,-.1),30);if(a.clean>=100){S.st.baths++;home();say('Squeaky clean!');face('happy',1800);bond(3);hearts(6);granted('bath');checkEggs();save();if(hd)setTimeout(()=>{if(mode==='home'&&!A().asleep&&!sq&&!letter)realGo(realBath())||moment('zoom')},1500)}return}
+ if(mode==='bath'){a.clean=clamp(a.clean+d*.22);if(Math.random()<.5)add('bub',p.x+rnd(-5,5),p.y+rnd(-4,4),rnd(-.2,.2),rnd(-.5,-.1),30);if(a.clean>=100){S.st.baths++;home();say('Squeaky clean!');face('happy',1800);bond(3);hearts(6);granted('bath');checkEggs();save();if(hd)setTimeout(()=>{if(mode==='home'&&!A().asleep&&!sq&&!busyMail())realGo(realBath())||moment('zoom')},1500)}return}
  if(a.asleep)return;if(a.cross>0){soothe(d*.3);return}face('happy',500);if(hd&&(belly=t0rub(belly,d))>230){belly=0;moment('laugh');tend('cuddle',1.5);return}if(rub>30){rub=0;rubbed();tend('cuddle',.4);hearts(2);a.joy=clamp(a.joy+1.5);bond(.5);buzz(8);if(S.want&&S.want.k==='cuddle'&&++cuddle>=5)granted('cuddle')}};
 cv.onpointerup=cv.onpointercancel=e=>{if(!down)return;if(wUp(e))return;const t=down.d<4&&e.type==='pointerup',p=down,a=A();down=null;if(mo&&mo.k==='aim'){mo.go=1;return}if(t&&mode==='game'&&game&&game.v2){catchTap(p);return}if(!t||mode!=='home')return;
  if(!a.born){say('Rub the egg to warm it');P.hop=2;return}
@@ -236,7 +242,7 @@ cv.onpointerup=cv.onpointercancel=e=>{if(!down)return;if(wUp(e))return;const t=d
  else if(daysTogether()&&(UP?inBox(p,[pages().length>1?4:HW/2-26,33],52,16):p.x>L-2&&p.x<L+34&&p.y>24&&p.y<46)){say(daysTogether().n.toLocaleString('en')+' days together');hearts(3)}
  else if(hd&&roomTap(p,0)){}
  else if(!a.asleep&&!food){P.tx=hd?clamp(p.x,L+24,R-22):clamp(p.x,L+14,R-14);idleAt=now()+4000}};
-function hatch(){const a=A();a.born=S.t=a.care=now();if(isHD(a.sp)&&drawn(a.sp))a.age='baby';if(hd)seen('hello',1);sayQ=[];sayT=0;S.nextNote=Math.min(S.nextNote||Infinity,now()+15000);S.nextWant=now()+5*6e4;boom(['#fff0d2','#ffd45e',EGGC[a.sp][1],'#fff']);confetti(40);hearts(10);buzz(80);a.ask=TRY?0:1;gAt=now()+3200;face('happy',3500);P.hop=9;down=null;home();daily();if(a.age)a.gd=1;sayQ=[];sayT=0;say('Hi'+(cfg.her?' '+cfg.her:'')+(TRY?"! I'm "+a.name:'!'),TRY?4500:2800);save()}
+function hatch(){const a=A();a.born=S.t=a.care=now();if(isHD(a.sp)&&drawn(a.sp))a.age='baby';if(hd)seen('hello',1);sayQ=[];sayT=0;S.nextNote=Math.min(S.nextNote||Infinity,now()+15000);S.nextWant=now()+5*6e4;boom(['#fff0d2','#ffd45e',EGGC[a.sp][1],'#fff']);confetti(40);hearts(10);buzz(80);a.ask=TRY?0:1;gAt=now()+3200;face('happy',3500);P.hop=9;down=null;home();daily();if(a.age)a.gd=1;sayQ=[];sayT=0;say('Hi'+(cfg.her?' '+cfg.her:'')+(TRY?"! I'm "+a.name:'!'),TRY?4500:2800);save();twice()}
 // ---- drawing
 const EGGC={redpanda:['#d9694a','#ffe9c9'],midnight:['#4a4359','#6fe0cc'],cat:['#fff0d2','#f7b97f'],bunny:['#ffe3ea','#ff9fb8'],dog:['#f3dcc3','#b98263'],bear:['#e8c3a0','#935c48'],frog:['#d9f5df','#70c79a'],axolotl:['#ffd9e2','#ff7d9d'],penguin:['#dff1ff','#5d7fb8'],fox:['#ffd9b8','#ee7d4a'],hamster:['#fff3cf','#eda63c'],dragon:['#cdb8ec','#6f528f']};
 function drawEgg(t,x,y,sp,crack){const[C,D]=EGGC[sp]||EGGC.cat;x=Math.round(x);for(let j=0;j<30;j++){const v=j/29*2-1,w=Math.sqrt(1-v*v)*(11+v*2.5);rect('#5b3a3a',x-w-1,y-29+j,w*2+2,1,t)}for(let j=0;j<29;j++){const v=j/29*2-1,w=Math.sqrt(1-v*v)*(11+v*2.5);for(let i=-Math.round(w);i<w;i++){const k=sp==='midnight'?0:sp.length+Object.keys(SPECIES).indexOf(sp),dot=k%3===0?(j%9<3&&(i+40+(j/9|0)*5)%10<4):k%3===1?(j>12&&j<19&&(i+j+40)%6<3):((i*i+(j-16)**2)%47<9);rect(dot?D:C,x+i,y-29+j,1,1,t);if(v>.5&&i>-w*.6||i>w*.72){t.fillStyle='#5b3a3a22';t.fillRect(x+i,y-29+j,1,1)}}}rect('#ffffffbb',x-6,y-23,2,4,t);
@@ -288,7 +294,7 @@ function tick(){ear();fr++;const t=now(),dt=Math.min(t-tl,1000),a=A();tl=t;pass(
   else if(back&&t>squishAt&&!down&&!P.hop&&t-lastRub>800){if(t<back&&hd&&!(a.cross>0)){P.tx=P.x;squish()}back=0}
   else if(t>idleAt&&t-lastRub>1500){if(hd&&idle(a,t)){}else P.tx=hd?rnd(L+24,R-22):rnd(L+14,R-14);idleAt=t+rnd(3500,9000);if(hd&&t-touchAt>30000&&t>squishAt&&!S.want&&!letter&&!P.hop&&!(a.cross>0)&&!fly&&!mo){P.tx=P.x;squish()}}
   if(S.want&&t>S.want.until){S.want=null;S.nextWant=t+HOUR}
-  const h=new Date().getHours();if(hd)flyTick(t);if(!S.want&&t>S.nextWant&&S.nextWant&&!letter&&!food&&!(a.cross>0)&&(TRY||h>=8&&h<23))wish();
+  const h=new Date().getHours();if(hd)flyTick(t);if(!S.want&&t>S.nextWant&&S.nextWant&&!busyMail()&&!food&&!(a.cross>0)&&(TRY||h>=8&&h<23))wish();
   if((h>=23||h<8)&&t-touchAt>25000&&a.energy<95&&!TRY&&!guiding()){a.asleep=true;bar()}}
  if(mode==='bath'&&t>bathT)home();
  if(peek&&peek.wait&&t>peek.wait){peek.wait=0;P.tx=(L+R)/2;if(peek.n>=5)endPeek()}
@@ -401,7 +407,7 @@ function moDraw(x,y){if(mo.k==='catch'){const f=fr>>1&1;hdPut(g,'fly'+f,x+22+(f?
 // What the kitten does when nobody asks for anything. Its character decides what happens most.
 function idle(a,t){if(Math.abs(P.y-GY)>.5)return false;const r=Math.random(),c='',h=new Date().getHours();if(a.cross>0){if(r<.6){P.tx=P.x;return true}return false}
  let p=.18;if(r<p&&!a.mess.includes('pole')&&!taken('scratch')){act={k:'scratch'};P.tx=(poleX()+(kit().hug||31))/KX;return true}
- if(letter||S.want||fly)return false;if(persIdle(a,now()))return true;if(itemIdle(a)||wxIdle(a)||realIdle(a))return true;
+ if(busyMail()||S.want||fly)return false;if(persIdle(a,now()))return true;if(itemIdle(a)||wxIdle(a)||realIdle(a))return true;
  p+=a.energy>75?(c==='sunny'?.14:.06):0;if(r<p){moment('zoom');return true}
  p+=.06;if(r<p&&!taken('climb')){act={k:'hut'};P.tx=clamp((SP.tree[0]+12)/KX,L+20,R-16);return true}
  p+=a.energy<45||h>=13&&h<16?.14:.02;if(r<p){moment('melt');return true}
@@ -409,7 +415,7 @@ function idle(a,t){if(Math.abs(P.y-GY)>.5)return false;const r=Math.random(),c='
  p+=c==='sparkle'?.12:0;if(r<p){moment('wave');return true}
  return false}
 function flyTick(t){if(fly){fly.n++;fly.x+=fly.v;fly.y+=Math.sin(fly.n*.22)*1.1-(fly.out?.9:0);if(fly.x<L-14||fly.x>R+14||fly.y<-10){fly=null;flyAt=t+rnd(90,240)*1000}return}
- const h=new Date().getHours();if(t<flyAt||mo||sq||letter||S.want||A().cross>0||!TRY&&(h<8||h>=21)||t-touchAt>120000)return;const d=Math.random()<.5?1:-1;fly={x:d>0?L-10:R+10,y:P.y-rnd(38,52),v:d*.55,n:0}}
+ const h=new Date().getHours();if(t<flyAt||mo||sq||busyMail()||S.want||A().cross>0||!TRY&&(h<8||h>=21)||t-touchAt>120000)return;const d=Math.random()<.5?1:-1;fly={x:d>0?L-10:R+10,y:P.y-rnd(38,52),v:d*.55,n:0}}
 const flyDraw=()=>hdPut(g,'fly'+(fly.n>>1&1),K(fly.x)-5,K(fly.y)-4);
 function comeHome(again){S.trip=now();const big=!again&&FURN.trip(S,A().sp);if(big){S.inbox.push(big);P.x=UP?-16:R+18;P.tx=(L+R)/2+8;idleAt=now()+9000;say('I found something BIG!',3200);save();return}
  const v=S.find=FINDS[S.find]?S.find:pick(Object.keys(FINDS).filter(k=>!S.finds[k]).concat(Object.keys(S.finds).length>5?Object.keys(FINDS):[]));letter={k:'find',v,x:0,y:0};P.x=UP?-16:R+18;P.tx=(L+R)/2+8;idleAt=now()+9000;say('I went for a walk. Look!',3200)}
@@ -533,7 +539,9 @@ function topBar(){rooms();let e=$('top');if(!UP){if(e)e.remove();topKey='';retur
  const pic=n=>{const q=hdImg(n),c=el('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').drawImage(q.c,0,0);c.style.cssText=`width:calc(var(--f)*${q.w});height:calc(var(--f)*${q.h})`;return c};
  const cog=btn(pic('u_cog'),settings,'Settings');cog.className='cog';e.append(cog);
  const yd1=inYard(),n=btn(pic(yd1?'u_tree':kit().face),()=>{if(yd1)menu('pals');else if(a.born)menu('moments')},yd1?'Garden':a.name);n.className='name';n.append(el('b','',yd1?'Garden':a.born?a.ask?'???':a.name:'An egg'));if((isHD(a.sp)||yd1)&&mode!=='house')e.append(n);
- const c=btn(pic('u_coin'),()=>{if(a.born)menu('shop')},S.coins+' coins');c.className='coin';c.append(el('b','',S.coins));e.append(c)}
+ const c=btn(pic('u_coin'),()=>{if(a.born)menu('shop')},S.coins+' coins');c.className='coin';c.append(el('b','',S.coins));e.append(c);
+ const wide=()=>n.parentNode&&(c.classList.contains('low')?0:c.offsetWidth+4*parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--f')))+n.offsetLeft+n.offsetWidth>e.clientWidth+1;
+ if(wide()){const q=n.querySelector('canvas');q.remove();if(wide()){n.prepend(q);c.classList.add('low');if(S.coins>9999)c.lastChild.textContent=Math.floor(S.coins/1e3)+'k';if(wide())q.remove();if(wide())n.style.fontSize='calc(var(--f)*8)'}}}
 function settings(msg){sayQ=[];sayT=0;$('say').style.opacity=0;mode='menu';touchAt=now();$('bar').hidden=$('tray').hidden=true;topBar();const m=$('menu');m.hidden=false;m.className='set';m.textContent='';let s={};try{if(N&&N.status)s=JSON.parse(N.status())}catch(e){}
  const h=el('div','tabs');h.append(el('h2','','Settings'),btn('X',home,'Close'));m.append(h);const row=(t,d,b,f,on)=>{const r=el('div','line'),x=el('div');x.append(el('b','',t));if(d)x.append(el('small','',d));r.append(x);if(b){const q=btn(b,f);if(on)q.className='on';r.append(q)}m.append(r);return r};
  if(!N||!N.status){row('Back screen','Only in the app on the phone');moreSettings(row,m)}
@@ -604,7 +612,7 @@ function favSpot(it){const w=it.size[0]/2+24,hf=FAVHOOK.half(A()),lo=UP?hf:HL+hf
 // Call once a tick in the home mode, before the pet's own ideas. True while it is busy with an item. t-touchAt: only when somebody is there to see it
 function favTick(a,t){if(act&&act.k==='meet'){const it=favIt(act.id);if(!it||a.cross>0||a.asleep){act=null;return false}
   if(Math.abs(P.x-P.tx)<2){const[,sd]=favSpot(it),q=act;act=null;P.x=P.tx;P.flip=sd;mo={k:'meet',p:'sniff',n:0,id:q.id,sd,l:-1}}return true}
- if(act||mo||food||letter||fly||sq||S.want||a.cross>0||t-touchAt>60000||t<idleAt-1500)return false;
+ if(act||mo||food||busyMail()||fly||sq||S.want||a.cross>0||t-touchAt>60000||t<idleAt-1500)return false;
  const n=Fav.next(a,FAVHOOK.here(),t);if(n){act={k:'meet',id:n.id};P.tx=favSpot(favIt(n.id))[0]/KX;return true}
  if(!dreamOf&&fr%240===0&&a.dreamt!==Fav.dayOf(t)&&Math.random()<.2){const d=Fav.dream(a,FAVHOOK.owned().filter(i=>Fav.suits(a,i)&&HDS['i_'+i.id]&&!favIt(i.id)),t);if(d){dreamOf=d;dreamT=t+9000;save()}}
  return false}
@@ -707,7 +715,7 @@ let furnDrop=null;
 // One item, large. from: shop (buy or not), or how it was given: friend, trip, mail
 function itemCard(id,from,msg,dup){const I=FURN.ITEMS[id],p=I.unlock.price,shop=from==='shop',short=shop&&S.coins<p,back=()=>{home();if(shop)menu('shop')};
  card(I.name,msg||(short?F1(p-S.coins,'more coin')+' to go':I.hint),dup?[['Thanks!',home]]:shop?short?[['Back',back]]:[['Back',back],[coinTag(p,0,'Buy'),()=>{if(FURN.buy(S,id,now())){buzz(40);confetti(40);save();topBar();itemCard(id,'new',I.hint)}}]]:[['Later',()=>{home();if(from==='new')menu('shop')}],['Put out',()=>{home();const r=setOut(id);if(r)say(r)}]]);
- $('menu').hidden=true;topBar();const e=$('note');e.classList.add('item');e.prepend(furnCv(id,UP?92:80,UP?70:46))}
+ $('menu').hidden=true;topBar();const e=$('note');if(!dup&&tiny(A()))e.querySelector('small').textContent=A().name+' is still too small for this, but not for long';e.classList.add('item');e.prepend(furnCv(id,UP?92:80,UP?70:46))}
 // Presents from friendship. Checked when she comes back and when a heart fills up
 function presents(){if(!isHD(A().sp)||!A().born)return;duoPresent();const m=FURN.gift(S,dayKey());if(m)S.inbox.push(m)}
 function heartUp(h){if(!isHD(A().sp))return;say(A().name+' loves you more! '+h+' hearts',3500);confetti(30);hearts(10);buzz(40);presents()}
@@ -1081,7 +1089,7 @@ function backStep(){const s=phone();if(!s||!s.rear){did('back');return}
 function askName(){const a=A(),used=S.pets.filter(p=>p!==a).map(p=>p.name),l=[a.name,...NAMES.filter(n=>n!==a.name&&!used.includes(n)).sort(()=>Math.random()-.5)];let i=0;
  card('What is my name?','',[['x',()=>{}]]);const e=$('note'),f=e.lastChild;e.className='nm';f.textContent='';
  const box=el(UP?'input':'span','pick'),put=()=>{if(UP)box.value=l[i];else box.textContent=l[i]},go=d=>{i=(i+d+l.length)%l.length;put()};put();
- const ok=()=>{noteBack=null;if(UP)box.blur();rename(a,UP?box.value:l[i]);a.ask=0;home();sayQ=[];sayT=0;say("I'm "+a.name+'!',2600);face('happy',2500);P.hop=8;hearts(10);buzz(40);confetti(24);gAt=now()+3000;save()};noteBack=ok;
+ const ok=()=>{noteBack=null;if(UP)box.blur();rename(a,UP?box.value:l[i]);a.ask=0;home();sayQ=[];sayT=0;say("I'm "+a.name+'!',2600);face('happy',2500);P.hop=8;hearts(10);buzz(40);confetti(24);gAt=now()+3000;save();twice()};noteBack=ok;
  if(UP){box.maxLength=12;box.autocomplete='off';box.setAttribute('aria-label','Name');box.onfocus=()=>box.select();box.onkeydown=q=>{if(q.key==='Enter')ok()};f.before(box);f.append(btn('Another',()=>go(1)),btn('Yes!',ok))}
  else f.append(btn('<',()=>go(-1),'Back'),box,btn('>',()=>go(1),'Next'),btn('Yes!',ok))}
 // The keyboard may shrink the page. That is no reason to lay out the room again
@@ -1115,7 +1123,7 @@ const realHas=k=>REAL[k]&&REAL[k].sp===A().sp&&!!HDS[kit().pre+'m_'+k+'0'];
 const realAll=()=>Object.keys(MO()).length;
 const realPic=k=>REAL[k]&&HDS[kit().pre+'m_'+k+'0']?k+REAL[k].pic:'';
 let realDn=null,realAt=0,realTurn=0,realA=null,realBeat=[],realTree=0,realFedAt=0;
-function realGo(k,o){const a=A();if(!realHas(k)||inYard()||slide||mo||sq||a.asleep||!a.born||a.cross>0||food||letter||mode!=='home')return false;act=null;P.tx=P.x;P.hop=0;if(REAL[k].left)P.flip=-1;mo={k,p:k+0,n:0,...o};
+function realGo(k,o){const a=A();if(!realHas(k)||inYard()||slide||mo||sq||a.asleep||!a.born||a.cross>0||food||busyMail()||mode!=='home')return false;act=null;P.tx=P.x;P.hop=0;if(REAL[k].left)P.flip=-1;mo={k,p:k+0,n:0,...o};
  if(k==='crab'){mo.d=P.x>(L+R)/2?-1:1;P.flip=mo.d;mo.c=0}
  if(k==='chatter'){P.x=P.tx=realBirdX();mo.b=0}
  if(k==='down'){mo.x0=P.x;P.x=P.tx=clamp((SP.tree[0]+18)/KX,L+20,R-18)}
@@ -1517,7 +1525,10 @@ function startUse(id){act=null;if(!canUse(A(),id))return;lastUse=id;P.hop=0;mo={
 function useTick(a,n){const id=mo.id,i=standing(a.sp).find(q=>q.id===id);if(!i||beat(id,n).end){mo.k='';P.hop=5;P.flip=-1;a.joy=clamp(a.joy+5);done();face('happy',1200);return}
  usingFx(id,n,i.x,i.y);if(n===Math.max(16,(HOLD[id]||0)+6)){hearts(3,i.x/KX,(i.y-50)/KX);sawItem(a,id)}if(id==='w_stove'||id==='w_kotatsu')a.warmTill=Math.max(a.warmTill||0,now()+HOUR)}
 function itemIdle(a){if(Math.random()>.4)return false;const i=pickItem(a,standing(a.sp),lastUse);if(!i)return false;goUse(i.id);return true}
-function itemTap(p){const a=A(),i=itemAt(p,a.sp);if(!i||onPet(p)&&!broken(i.id))return false;if(broken(i.id)){fixTap(i.id);return true}if(mo||food||a.asleep||!a.born)return false;if(a.cross>0){say('Hmph.',1200);return true}if(!canUse(a,i.id))return false;tend('explorer',1);buzz(10);goUse(i.id);return true}
+// A baby wants to, but it cannot get up there yet
+function tooSmall(i){const n=A().name,q=SLOT()[i.slot];act=null;buzz(10);if(q&&i.slot!=='wall')P.tx=clamp(q[0]/KX,L+24,R-22);idleAt=now()+5200;
+ const go=(ms,f)=>setTimeout(()=>{if(mode==='home'&&!mo&&!away&&!inYard()&&tiny(A())&&!A().asleep)f()},ms);go(900,()=>{P.hop=6});go(1500,()=>{P.hop=8});go(2100,()=>{P.hop=5;face('sad',900);say(pick(['So high!','Too big for me!','When I am bigger!']),2000)})}
+function itemTap(p){const a=A(),i=itemAt(p,a.sp);if(!i||onPet(p)&&!broken(i.id))return false;if(broken(i.id)){fixTap(i.id);return true}if(mo||food||a.asleep||!a.born)return false;if(a.cross>0){say('Hmph.',1200);return true}if(!canUse(a,i.id)){if(!tiny(a))return false;tooSmall(i);return true}tend('explorer',1);buzz(10);goUse(i.id);return true}
 // Replaces furnDraw of the shop code: also things in use, broken or being repaired
 furnDraw=function(){const r=A().sp;for(const s of['wall','scratch','climb','rug','floor','dish','toy']){const id=FURN.inRoom(S,r)[s];if(!id||!ITEM[id]||mo&&mo.k==='use'&&mo.id===id)continue;const[x,y]=spotXY(r,id);let k=0;
   if(furnDrop&&furnDrop.id===id){const n=furnDrop.n++;k=n<5?-Math.round((5-n)*(5-n)*1.6):n<7?1:0;if(n===5)buzz(20);if(n>8)furnDrop=null}
@@ -1538,7 +1549,7 @@ const usedBy=id=>yd.ps.find(e=>e.it&&e.it.id===id&&e.it.ph==='use');
 function yardThings(w){return standing('garden').filter(i=>!(yd.sc&&yd.sc.k===i.id&&yd.sc.on)).map(i=>({y:i.slot==='hang'?0:i.y,f(){const e=usedBy(i.id);let k=0;if(furnDrop&&furnDrop.id===i.id){const n=furnDrop.n++;k=n<5?-Math.round((5-n)*(5-n)*1.6):n<7?1:0;if(n===5)buzz(20);if(n>8)furnDrop=null}if(i.slot!=='hang')gardenShadow(g,i.x,i.y,i.size[0]>>1,w);drawItem(g,i.id,i.x,i.y+k,e&&{p:e.p,n:e.it.n});fixDraw(i.id,i.x,i.y,yd.ps.length?yd.ps[0].p:A())}}))}
 function yardItemTap(p){const i=itemAt(p,'garden');if(!i)return false;if(broken(i.id)){fixTap(i.id);return true}buzz(10);if(i.id==='w_snowpet'&&puddle()){S.snow={at:now(),by:pick(yd.ps).p.sp};say('Good as new!',1500);save();return true}
  const l=yd.ps.filter(e=>!e.p.asleep&&!e.up);if(TOYS[i.id]){if(l.some(e=>tiny(e.p)))say('Too small for this one',1800);else if(l.length>1&&toyFor(i.id,l[0].p)&&toyFor(i.id,l[1].p)){if(!yd.sc||yd.sc.k!==i.id)begin(i.id,l[0],l[1])}else say('This one needs two',1500);return true}
- if(yd.sc)return false;const e=l.filter(q=>canUse(q.p,i.id)).sort((a,b)=>Math.abs(a.x-i.x)-Math.abs(b.x-i.x))[0];if(!e)return false;for(const o of yd.ps)o.it=null;sendTo(e,i.id);e.rest=now()+500;return true}
+ if(yd.sc)return false;const e=l.filter(q=>canUse(q.p,i.id)).sort((a,b)=>Math.abs(a.x-i.x)-Math.abs(b.x-i.x))[0];if(!e){const b=yd.ps.find(o=>tiny(o.p));if(!b)return false;say(b.p.name+' is still too small',1800);return true}for(const o of yd.ps)o.it=null;sendTo(e,i.id);e.rest=now()+500;return true}
 // ---- toys for two. Every toy is a list of timed steps with a place and a drawing for both pets
 const toyFor=(id,p)=>!!HDS[kitOf(p.sp).pre+'t_pull0'],toyHere=id=>FURN.inRoom(S,'garden').toy===id&&!broken(id);
 const toyPose=(p,n)=>{const k=kitOf(p.sp).pre,h=hatOf(p),a=k+(SUITS[h]?h+'_':'')+'t_'+n;return HDS[a]?a:k+'t_'+n};
@@ -1736,7 +1747,7 @@ let persT=0,persCalm=0,persSnack=0;
 // A foodie never comes home with only one thing: after the find, and the cheek on the glass, a snack follows
 const persFind=()=>{persSnack=persona(A())==='foodie'?now()+4000:0};
 const persPose=q=>HDS[kit().pre+'m_'+q]?q:'sit',persSay=(l,ms=2000)=>{if(Math.random()<.6)say(pick(l),ms)};
-function persGo(v,p,o){if(mo||sq||food||letter||mode!=='home'||A().asleep||A().cross>0||inYard()||slide)return false;act=null;P.tx=P.x;P.hop=0;mo={k:'pers',v,p:persPose(p),n:0,...o};return true}
+function persGo(v,p,o){if(mo||sq||food||busyMail()||mode!=='home'||A().asleep||A().cross>0||inYard()||slide)return false;act=null;P.tx=P.x;P.hop=0;mo={k:'pers',v,p:persPose(p),n:0,...o};return true}
 // Walks somewhere first and does its thing there
 function persWalk(x,v,p,o){act={k:'pers',v,p,o};P.tx=clamp(x,L+22,R-22);return true}
 const persBowl=()=>(SP.bowl[0]-22)/KX,persWin=()=>(win.x+win.w/2)/KX;
@@ -1790,7 +1801,7 @@ function thingAt(p,small){const M=k=>A().mess.includes(k),dt=daysTogether(),hit=
  return hit(SP.clk,0,0,56,58)?'clock':SP.pic&&hit(SP.pic,0,0,22,27)?'u_pic':!M('curt')&&hit(SP.win,6,6,62,56)?'window':''}
 // A tap on a thing. It always moves a little, also when the pet sleeps, sulks or is busy
 function roomTap(p,small){const a=A(),k=thingAt(p,small);if(!k)return false;jig[k]=1;buzz(10);snd({yarn:'bounce',mouse:'pop',bowl:'tap',shelf:'shiver',window:'glass',clock:'tap',u_pic:'tap'}[k],{g:.6});
- if(a.asleep||mo||food||letter||sq||Math.abs(P.y-GY)>1.5)return true;
+ if(a.asleep||mo||food||busyMail()||sq||Math.abs(P.y-GY)>1.5)return true;
  if(k==='bowl'){goThen((SP.bowl[0]+15)/KX-(a.food<85?24:22),()=>{P.flip=1;if(a.food<85){face('happy',1500);tray('food')}else show('nibble')});return true}
  if(a.cross>0){say(pick(['Hmph.','I saw that.']),1300);return true}if(guiding())return true;
  if(k==='yarn')show('wool');
@@ -1919,7 +1930,7 @@ function nestTick(){const q=nst,N0=nestAt(),w=sky(),n=q.n++,p=q.p,final=q.q&&q.t
  if(w.night){g.globalCompositeOperation='multiply';g.fillStyle=LIGHT.night;g.fillRect(0,0,HW,HH);g.globalCompositeOperation='source-over';if(egg){g.fillStyle='rgba(255,226,140,.18)';gBlob(g,egg[0],egg[1]-22,34,34)}if(w.rain||w.snow)gardenAir(g,HW,HH,gf,{rain:w.rain,snow:w.snow})}else gardenAir(g,HW,HH,gf,{...air,night:false});
  if(p.asleep&&fr%46===0)add('z',x/KX,(y-34)/KX,.25,-.4,40);hdParticles()}
 // The first time, and once a day after that, the pet says that it has something
-function nestTell(t){if(t<nestHintAt||mode!=='home'||guiding()||slide||away||WID||TRY||letter||mo||food||sayQ.length||t<sayT)return;nestHintAt=t+700;const q=nestNow(),a=A();if(!q||!nestNew()||q.hint===dayKey()||!a.born||a.asleep||a.cross>0||t-touchAt<2500)return;q.hint=dayKey();
+function nestTell(t){if(t<nestHintAt||mode!=='home'||guiding()||slide||away||WID||TRY||busyMail()||mo||food||sayQ.length||t<sayT)return;nestHintAt=t+700;const q=nestNow(),a=A();if(!q||!nestNew()||q.hint===dayKey()||!a.born||a.asleep||a.cross>0||t-touchAt<2500)return;q.hint=dayKey();
  say(q.seen?'I found something for the nest!':inYard()?'I want to build a nest!':'Come and see the garden!',3600);if(!inYard()&&!q.seen){say(UP?'Tap the little tree':'Swipe to go outside',3600);dotsT=t+8000}save()}
 if(window.petTest){Object.assign(petTest,{nestIn,nestOut,nestGo,nestDay,nestNow,nestAt});Object.defineProperties(petTest,{nst:{get:()=>nst},line:{get:()=>$('say').textContent}})}
 // ---- growing up
@@ -1937,7 +1948,7 @@ const nextAge=p=>p.bell||p.age==='grown'||!isHD(p.sp)?'':tiny(p)?growDays(p)>BAB
 const FILMS={midnight:{kitten:'sneeze',grown:'stretch',baby:'smallc'},redpanda:{kitten:'fluff',grown:'boo',baby:'smallp'}};
 let growWait=0;// ticks of quiet time in its own room. It only grows while somebody is there to see it
 let growAs=null;// draws the pet at another age for a moment
-const growFree=a=>hd&&!WID&&!away&&!slide&&mode==='home'&&!inYard()&&a.born&&!a.asleep&&!(a.cross>0)&&!mo&&!sq&&!food&&!letter&&!held()&&S.tut===1;
+const growFree=a=>hd&&!WID&&!away&&!slide&&mode==='home'&&!inYard()&&a.born&&!a.asleep&&!(a.cross>0)&&!mo&&!sq&&!food&&!busyMail()&&!held()&&S.tut===1;
 // When it is time, it shimmers and asks for a tap. The tap starts it
 function growTick(){const a=A();if(!nextAge(a)||!growFree(a)){growWait=0;return}act=null;P.tx=P.x;idleAt=now()+3000;growWait++;if(fr%9===0)add(fr%2?'spark':'dot',P.x+rnd(-20,20),P.y-rnd(0,40),0,-.45,22,pick(['#ffe9a0','#fff6d8','#ffd45e']));
  if(growWait%560===30&&!(sayT>0)&&!sayQ.length){P.hop=4;say(growWait<560?'Something tickles...':'It tickles so much!',2200);say('Tap me!',2600)}}

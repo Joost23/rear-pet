@@ -23,7 +23,9 @@ p{margin:0}#note small{color:#d9486a;font-size:calc(var(--u)*6.2);margin-top:cal
 .foot{display:flex;gap:calc(var(--u)*2);height:calc(var(--u)*15);flex:none;align-items:stretch}.foot span{flex:4;display:grid;place-items:center;text-align:center;font-size:calc(var(--u)*5.4);line-height:1.05}
 .one{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(var(--u)*6.4);line-height:1.15;overflow-wrap:anywhere;overflow-y:auto;touch-action:pan-y}.one small{font-size:calc(var(--u)*5.6);color:#8a4258;margin-top:calc(var(--u)*1.5);white-space:pre-wrap}
 .lens{position:absolute;border-radius:50%;background:radial-gradient(circle at 42% 38%,#2b3550 0 12%,#0b0d16 30%,#05060a 62%,#1b1c22 64% 72%,#050507 74%);pointer-events:none}
+body:not(.up) #menu .tabs canvas{max-width:calc(var(--u)*9);height:auto!important}
 /* Upright, on the front screen */
+.up #top button.name{flex:none!important;max-width:none!important}.up #top button.name b{overflow:visible;white-space:nowrap}.up #top .coin.low{position:absolute;left:0;top:calc(var(--f)*18);height:100%;gap:calc(var(--f)*2);padding:0 calc(var(--f)*3)}
 .up #top{position:absolute;left:calc(var(--f)*6);right:calc(var(--f)*6);top:calc(var(--f)*17);height:calc(var(--f)*15);display:flex;gap:calc(var(--f)*4);font-size:calc(var(--f)*11)}
 .up button{background:none;box-shadow:none;border-radius:0;overflow:visible;isolation:isolate;font-size:calc(var(--f)*10)}
 .up button::before,.up .line::before{content:'';position:absolute;inset:0 0 calc(var(--f)*-2);border:calc(var(--f)*5) solid transparent;border-bottom-width:calc(var(--f)*7);border-image:var(--pill) 5 5 7 fill/calc(var(--f)*5) calc(var(--f)*5) calc(var(--f)*7);image-rendering:pixelated;z-index:-1}
