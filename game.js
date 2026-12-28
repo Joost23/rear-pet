@@ -285,7 +285,7 @@ function egg(){const a=A(),x=P.x+(a.warm>20?Math.sin(fr*.5)*a.warm/60:0);g.fillS
  drawEgg(g,x,Math.round(P.y-P.hop),a.sp,a.warm>35?Math.min(18,(a.warm-30)/3):0);const y=P.y-44;rect('#3b2540',P.x-13,y,28,6);rect('#fff',P.x-12,y+1,26,4);rect('#f0506a',P.x-12,y+1,26*Math.min(1,a.warm/100),4)}
 function weather(){if(!win||!win.wet)return;g.save();if(hd){const q=kit().glass||[37,34,30];g.beginPath();g.arc(SP.win[0]+q[0],SP.win[1]+q[1],q[2],0,7);g.clip()}for(let i=0;i<14;i++){const x=win.x+(i*13+(win.snow?Math.round(Math.sin(fr*.05+i)*2):0)+64)%win.w,y=win.y+(i*7+fr*(win.snow?.35:1.7)*(1+i%3*.25))%(win.h-(win.snow?1:3));g.fillStyle=win.snow?'#fff':'#cfe9ff99';g.fillRect(Math.round(x),Math.round(y),1,win.snow?1:3)}g.restore()}
 let tl=0,running=true;
-function tick(){ear();fr++;const t=now(),dt=Math.min(t-tl,1000),a=A();tl=t;pass(dt/HOUR);talk();guide(t);if(fr%200===0){save();if(mode==='home')bar()}if(fr%60===0&&mode==='home'){hiTick();visTick();grow();petMail();daily();if(!slide)deliver();askSky()}if(fr%600===0){trouble();makeUp()}if(a.born&&hd&&mode==='home'&&!away&&!inYard())persTick(a,t);growTick();if(fr%20===0&&!UP&&mode==='home'&&!$('bar').hidden&&shy())$('bar').hidden=true;
+function tick(){ear();band();fr++;const t=now(),dt=Math.min(t-tl,1000),a=A();tl=t;pass(dt/HOUR);talk();guide(t);if(fr%200===0){save();if(mode==='home')bar()}if(fr%60===0&&mode==='home'){hiTick();visTick();grow();petMail();daily();if(!slide)deliver();askSky()}if(fr%600===0){trouble();makeUp()}if(a.born&&hd&&mode==='home'&&!away&&!inYard())persTick(a,t);growTick();if(fr%20===0&&!UP&&mode==='home'&&!$('bar').hidden&&shy())$('bar').hidden=true;
  if(slide)return;if(mode==='house'){houseTick();return}if(hd!==fine()){layout();bgKey=''}if(inYard()){yardTick();return}if(sec)sec=null;if(nst)nst=null;nestTell(t);if(pebble)pebbleOff();
  hd?hdRoom():(room(),g.drawImage(bg,0,0),weather());if(P.hop>0)P.hop=Math.max(0,P.hop-.8);
  if(!a.born){hd?hdEgg():egg();particles();return}
@@ -681,12 +681,120 @@ function roomLight(){if(WID||away)return;if(beam)sunPatch(g);motes();const h=lig
  g.globalCompositeOperation='multiply';g.drawImage(lightCv,0,0);g.globalCompositeOperation='source-over';
  if(on){garland().forEach(([x,y],i)=>{if(x>SP.clk[0]+5&&x<SP.clk[0]+53||x>SP.win[0]-2&&x<SP.win[0]+76)return;const b=asleep?(i%4===0&&fr%80<70):(fr+i*29)%97>6;if(!b)return;const col=['#ffd76a','#ffb28a','#ffe9a8','#ff9fb0'][i%4];if(!asleep){g.fillStyle='rgba(255,214,120,.16)';gBlob(g,x,y+4,7,7);g.fillStyle='rgba(255,224,150,.26)';gBlob(g,x,y+4,4,4)}g.fillStyle=asleep?'#c9a06a':col;g.fillRect(x-1,y+3,3,4);if(!asleep){g.fillStyle='#fffbe6';g.fillRect(x-1,y+3,1,2)}})}}
 const n2=()=>Math.max(3,Math.round(HW/50));
+// ---- the shell of a room: walls, ceiling and floor of its own. Furniture, window and clock keep their places.
+// Each one paints the whole background of hdRoom once (it is cached there) and returns true.
+const SHELL={
+ // Red panda: inside a hollow tree. Wood grain, a mossy edge, leaves hanging in from above, and a floor of growth rings
+ bamboo(t,W=HW,H=HH,fy=SP.fy,up=UP){const R=gRnd,px=(c,x,y,w=1,h=1)=>{t.fillStyle=c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+  px('#f0dcae',0,0,W,H);
+  // grain: long wavering lines that bend round knots
+  const kn=[];for(let i=0;i<Math.ceil(W/52);i++)kn.push([i*52+14+R(i)*26,fy*(.28+R(i+9)*.55),5+R(i+4)*4]);
+  const bend=(x,y)=>{let o=Math.sin(y*.035+x*.05)*3+Math.sin(y*.011+x)*2;for(const[a,b,r]of kn){const dx=x-a,dy=(y-b)/2.1,d=Math.hypot(dx,dy);if(d<r*4)o+=(dx<0?-1:1)*r*1.5*Math.pow(1-d/(r*4),2)}return o};
+  for(let i=0,x=-4;x<W+6;i++,x+=4+R(i+60)*5){const c=['#e6cb96','#e9d2a2','#dcbd86'][i%3];for(let y=0;y<fy;y++)if(R(i*7+(y>>4))>.16)px(c,x+bend(x,y),y,i%5===0?2:1)}
+  for(const[a,b,r]of kn){t.fillStyle='#cfa873';gBlob(t,a,b,r*.62,r*1.25);t.fillStyle='#b98a58';gBlob(t,a,b,r*.4,r*.85);t.fillStyle='#8f6540';gBlob(t,a+.5,b+1,Math.max(1,r*.18),r*.42)}
+  // the trunk closes in at the sides
+  for(let y=0;y<fy;y++){const k=y/fy,w=(up?9:15)+Math.sin(y*.05)*2.5+Math.pow(Math.abs(k-.55)*1.7,2)*13;for(const s of[0,1]){const X=q=>s?W-q:0;px('#b98a58',s?W-w:0,y,Math.round(w));px('#9a6f45',s?W-w*.62:0,y,Math.round(w*.62));px('#7c5535',s?W-w*.28:0,y,Math.round(w*.28));if(y%2)px('#cfa873',s?W-w-1:w,y)}}
+  // floor: the rings of the stump, seen flat
+  px('#d3a56c',0,fy,W,H-fy);const cx=W*.52,cy=fy+(H-fy)*.46,L0=['#c8975d','#dcb27a'];
+  for(let r=Math.max(W,H);r>3;r-=6+R(r|0)*3){const c=L0[(r/7|0)%2],n=Math.ceil(r*5);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,q=r+Math.sin(a*3+r*.2)*1.6+Math.sin(a*7)*.8,x=cx+Math.cos(a)*q,y=cy+Math.sin(a)*q*.36;if(y>=fy&&y<H&&R(i+r|0)>.07)px(c,x,y,2)}}
+  for(let i=0;i<5;i++){let a=R(i+31)*6.28,x=cx+Math.cos(a)*22,y=cy+Math.sin(a)*8;for(let j=0;j<26+R(i)*22;j++){if(y>=fy&&y<H)px('#a97747',x,y);x+=Math.cos(a)*1.5;y+=Math.sin(a)*.6;a+=(R(i*9+j)-.5)*.3}}
+  // moss where wall and floor meet, with small mushrooms
+  const M=['#5f9150','#7bb062','#9ccb78','#c2e39a'];for(let x=0;x<W;x++){const h=4+Math.sin(x*.21)*1.6+Math.sin(x*.07+2)*2.6+R(x>>1)*2;px(M[0],x,fy-1,1,3+R(x)*2);px(M[1],x,fy-h,1,h);px(M[2],x,fy-h,1,2+R(x+5)*2);if(R(x+77)>.7)px(M[3],x,fy-h-1,1,2)}
+  const mu=(x,y,s,c)=>{px('#4a2b33',x-2-s,y-4-s,5+2*s,4);px('#4a2b33',x-1-s,y-5-s,3+2*s,1);px('#4a2b33',x-1,y-1,3,4);px(c,x-1-s,y-4-s,3+2*s,2);px('#fff3dc',x-s,y-4-s);px('#fbe6cd',x,y-1-s,1,3+s)};
+  for(const[k,s,c]of up?[[.35,1,'#e8606a'],[.41,0,'#e8606a'],[.6,0,'#f0a04e']]:[[.06,1,'#e8606a'],[.1,0,'#e8606a'],[.2,1,'#f0a04e'],[.56,0,'#e8606a'],[.6,1,'#f0a04e']])mu(W*k,fy-1,s,c);
+  // ivy
+  const leaf=(x,y,k)=>{const f=k&1,c=['#6aa758','#7fbd66','#93cc74'][k%3];['.oo.oo.','occolco','occcllo','.occco.','..oco..','...o...'].forEach((r,b)=>[...r].forEach((q,a)=>q!=='.'&&px({o:'#3f6b45',c,l:'#c2e39a'}[q],x+(f?a:6-a)-3,y+b)))};
+  for(let i=0;i<W/12;i++){const x=i*12+R(i+3)*5,n=(up?26:3)+R(i*3+1)*(up?20:15);for(let y=0;y<n;y+=1)px('#4f7d4a',x+Math.sin(y*.2+i)*1.5,y);for(let y=1,k=i;y<n+3;y+=6,k++)leaf(x+Math.sin(y*.2+i)*1.5+(k&1?-3:3),y,k)}
+  return true},
+ // Black cat: a loft. Soft plaster that has come off here and there, brick behind it, a beam overhead and planks laid in a zigzag
+ peach(t,W=HW,H=HH,fy=SP.fy,up=UP){const R=gRnd,px=(c,x,y,w=1,h=1)=>{t.fillStyle=c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+  px('#ffdfc8',0,0,W,H);
+  for(let i=0;i<W*fy/150;i++){const x=R(i)*W,y=R(i+500)*fy;px(i%2?'#ffe9d8':'#fbd3b8',x,y,3+R(i+9)*5,1);if(i%3===0)px(i%2?'#ffe9d8':'#fbd3b8',x+2,y+1,3,1)}
+  // paw prints by hand, not in a grid
+  for(let j=0,k=0;j*24<fy-24;j++)for(let i=0;i*38<W;i++,k++){const x=i*38+(j%2)*19+R(k)*7,y=9+j*24+R(k+40)*6;['..p.p..','p.p.p.p','p.....p','..ppp..','.ppppp.','.pp.pp.'].forEach((r,b)=>[...r].forEach((q,a)=>q==='p'&&px('#f7c9ab',x+a,y+b)))}
+  // brick showing through
+  const holes=up?[[22,fy*.72,30,20],[W-16,fy*.52,26,24],[W*.5,fy*.3,17,13],[-2,fy*.36,16,18]]:[[24,30,30,20],[56,70,24,11],[W*.545,64,17,14],[W-4,40,20,26]];
+  const inH=(x,y,g)=>{let b=0;for(const[a,c,rx,ry]of holes){const d=((x-a)/(rx+g))**2+((y-c)/(ry+g))**2,q=Math.atan2(y-c,x-a);if(d<1+.2*Math.sin(q*4+a)+.12*Math.sin(q*9+c))b=1}return b};
+  const B=['#e59a83','#dd8c76','#eba890','#d98570'];for(let y=0;y<fy;y++)for(let x=0;x<W;x++){if(!inH(x,y,1.6))continue;if(!inH(x,y,0)){px(inH(x,y-2,0)||inH(x-2,y,0)?'#fff1e4':'#d9a386',x,y);continue}const r=Math.floor(y/7),xx=x+(r%2)*7+Math.round(Math.sin(r*3)*1),k=Math.floor(xx/14),u=xx%14,v=y%7;if(v===6||u===13||(u===0||u===12)&&(v===0||v===5)){px('#c98f78',x,y);continue}px(v===0?'#f3b9a2':v===5?'#c97862':B[Math.floor(R(r*13+k)*4)],x,y)}
+  // the beam, and its two posts of shade
+  const by=up?31:0,bh=up?13:8;for(let x=0;x<W;x++){const o=Math.round(Math.sin(x*.045)*1.6+Math.sin(x*.13)*.7);px('#4a2b33',x,by+o-1,1,bh+2);px('#a8704e',x,by+o,1,bh);px('#c08a63',x,by+o,1,2);px('#8a573c',x,by+o+bh-3,1,3);if(R(x>>3)>.55)px('#8f5c40',x,by+o+4+R(x>>3)*3);px('rgba(120,60,50,.16)',x,by+o+bh+1,1,4)}
+  // skirting, a little crooked
+  for(let x=0;x<W;x++){const o=Math.round(Math.sin(x*.05+1)*.9);px('#fff3e2',x,fy-11+o,1,2);px('#ffe6d0',x,fy-9+o,1,9-o);px('#efc7a8',x,fy-3,1,2);px('#8f5a42',x,fy-1)}
+  // floor in a zigzag that gets wider towards you
+  const C=['#d8936a','#cf885f','#e0a077','#c97f58'];for(let y=fy;y<H;y++){const d=(y-fy)/(H-fy),z=1+d*.75;for(let x=0;x<W;x++){const X=(x-W/2)/z+400,Y=(y-fy)*1.9/z+Math.sin(x*.03)*1.2,c=Math.floor(X/26),u=X-c*26,v=Y+(c&1?u:26-u)*.8,k=Math.floor(v/11),e=v-k*11;px(u<1.1?'#a9684a':e<1.3?'#b06f50':e<2.7?'#eab48c':C[Math.floor(R(c*17+k*5)*4)],x,y)}}
+  for(let i=0;i<W/6;i++){const x=R(i+200)*W,y=fy+4+R(i+300)*(H-fy);px('#b8764f',x,y,4+R(i)*4)}
+  return true},
+ // Koala: a veranda. Painted boards that sag a little, a tin roof edge, gum leaves hanging in, a deck that runs towards you
+ gum(t,W=HW,H=HH,fy=SP.fy,up=UP){const R=gRnd,px=(c,x,y,w=1,h=1)=>{t.fillStyle=c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+  const C=['#fbeec4','#f8e8b8','#fdf2d0','#f6e4b0'];let j=0;for(let y=-6;y<fy;j++){const h=11+R(j)*4;for(let x=0;x<W;x++){const o=Math.sin(x*.026+j*1.7)*1.5+Math.sin(x*.009+j)*1.5,k=Math.floor((x+R(j+20)*140)/78),y0=Math.round(y+o),y1=Math.round(y+h+Math.sin(x*.026+(j+1)*1.7)*1.5+Math.sin(x*.009+j+1)*1.5);px(C[Math.floor(R(j*5+k)*4)],x,y0,1,y1-y0);px('#fffbe8',x,y0);px('#e2c98c',x,y1-1);px('#eed9a2',x,y1-2);if(Math.floor(x+R(j+20)*140)%78===0)px('#dcc184',x,y0,1,y1-y0)}
+   for(let i=0;i<W/30;i++){const x=R(i+j*31)*W,yy=y+3+R(i*3+j)*(h-6);px('#ecd699',x,yy,5+R(i)*9)}y+=h}
+  const rb=up?30:0,rh=up?13:8;for(let x=0;x<W;x++){const q=x%8,e=rb+rh+(q<4?1:0);px('#4a2b33',x,0,1,e+1);px(q<2?'#9ed0bd':q<4?'#82bda9':q<6?'#6aa794':'#5b9685',x,rb,1,e-rb);px(['#c8e6d6','#b2dac8','#9ccbb9','#8fc2af'][q>>1],x,0,1,rb);px('rgba(140,96,60,.2)',x,e+1,1,5)}
+  // gum leaves and blossom
+  const twig=(x,y,n,d)=>{for(let i=0;i<n;i++){px('#8a5f45',x,y,2,1);if(i%4===2){const s=i%8<4?-1:1;for(let k=0;k<8;k++)px(k<6?['#7aa88c','#8fbd9c','#a9d1ae'][i%3]:'#5d8a73',x+s*(1+k*.55),y+k,k>1&&k<6?3:2,1)}x+=d+Math.sin(i*.3)*.6;y+=1}for(let a=0;a<14;a++)px(a%2?'#ff9fb0':'#f0708a',x-4+a%7*1.3,y+2+(a>>1)*.8);px('#ffd9a0',x-1,y)};
+  for(const[a,n,d]of up?[[.08,26,-.1],[.44,16,.2],[.52,30,-.15]]:[[.05,30,.3],[.13,16,-.2],[.25,24,-.1],[.5,12,.1]])twig(W*a,rb+rh+2,n,d);
+  for(let x=0;x<W;x++){const o=Math.round(Math.sin(x*.05)*.8);px('#c98f63',x,fy-7+o,1,7);px('#e0ab7c',x,fy-7+o,1,2);px('#8a5a42',x,fy-1)}
+  const D=['#d99a76','#d18f6b','#e2a683','#cb8763'];for(let y=fy;y<H;y++){const z=1+(y-fy)/(H-fy)*.95;for(let x=0;x<W;x++){const X=(x-W/2)/z+Math.sin(y*.06+x*.01)*.8+500,k=Math.floor(X/13),u=X-k*13,v=Math.floor((y-fy)/z+R(k)*60)%46;px(u<1/z+.3?'#97583f':u<2?'#efbc98':v===0?'#a9674b':D[Math.floor(R(k*7)*4)],x,y);if(v===2&&(u|0)===6)px('#8a5038',x,y)}}
+  for(let i=0;i<7;i++){const x=R(i+70)*W,y=fy+8+R(i+80)*(H-fy-14);px('#7aa88c',x,y,5,2);px('#a9d1ae',x+1,y,3,1)}
+  return true},
+ // Axolotl: the cabin of a sunken boat. Ribs that bend, planks with rivets, weed in the corners, rippled sand
+ pond(t,W=HW,H=HH,fy=SP.fy,up=UP){const R=gRnd,px=(c,x,y,w=1,h=1)=>{t.fillStyle=c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+  const C=['#a9dcd6','#b5e3dc','#9ed4cf','#aee0d8'];const sag=x=>Math.pow((x-W/2)/(W/2),2)*-11;for(let y=0;y<fy;y++)for(let x=0;x<W;x++){const Y=y-sag(x)+20+Math.sin(x*.05)*.8,k=Math.floor(Y/13),v=Math.floor(Y-k*13),b=(x+Math.floor(R(k)*90))%90;px(v===12||b===0?'#79b7b5':v===0?'#cdf0e8':v===11?'#91cac6':C[Math.floor(R(k*9+Math.floor((x+R(k)*90)/90))*4)],x,y);if(v===6&&(b===3||b===86))px('#6aa5a6',x,y,2,2)}
+  for(const m of up?[.03,.42,.99]:[.02,.2,.55,.99]){const c=m*W,b=(m-.5)*-26;for(let y=0;y<fy;y++){const k=y/fy,x=c+b*(1-Math.sin(k*Math.PI*.5+.35))+Math.sin(y*.08)*.8;px('#4a2b33',x-5,y,11);px('#c07f62',x-4,y,9);px('#dda17d',x-4,y,3);px('#a0634e',x+3,y,2);if(y%22===8){px('#ffe3a0',x-1,y,2,2);px('#8c5343',x-1,y+2,2)}}}
+  // light from the water on the wall, weed, coral
+  for(let i=0;i<W/11;i++){const x=R(i+5)*W,y=8+R(i+50)*fy*.8;for(let k=0;k<9;k++)px('rgba(240,255,250,.5)',x+k,y+Math.sin(k*.8+i)*1.6)}
+  const weed=(x,n,c,l)=>{for(let y=0;y<n;y++){const X=x+Math.sin(y*.16+x)*3*(y/n+.3);px('#2f6a5c',X-2,fy-y,6);px(c,X-1,fy-y,4);px(l,X-1,fy-y,1);if(y%7===3){const s=y%14<7?-1:1;px('#2f6a5c',X+s*4-1,fy-y-3,4,5);px(l,X+s*4,fy-y-2,2,3)}}};
+  for(const[a,n]of up?[[.01,60],[.06,34],[.97,40]]:[[.03,54],[.075,34],[.27,26],[.985,46]])weed(W*a,n,'#5ba884','#8fd0a0');
+  // sand
+  for(let y=fy;y<H;y++)for(let x=0;x<W;x++){const z=1+(y-fy)/(H-fy)*1.2,q=Math.sin(((y-fy)/z*1.5+Math.sin(x*.035/z+1)*3.2+Math.sin(x*.09/z)*1.1)*.9);px(q>.72?'#fbe9c0':q<-.72?'#dcbc8a':'#eed3a2',x,y)}
+  for(let x=0;x<W;x++){const h=3+Math.sin(x*.11)*1.5+Math.sin(x*.037+1)*2.4;px('#f5dfb0',x,fy-h,1,h+1);px('#fff3d2',x,fy-h)}
+  for(let i=0;i<W/7;i++){const x=R(i+400)*W,y=fy+5+R(i+410)*(H-fy-8);px(['#c9a06f','#fff3d2','#d8a9a0','#b7d8cf'][i%4],x,y,1+i%2,1)}
+  const star=(x,y)=>['..o..','ooooo','.ooo.','oo.oo'].forEach((r,b)=>[...r].forEach((q,a)=>{if(q==='o')px(b?'#f0806a':'#ff9f86',x+a,y+b)}));star(W*.12,fy+(up?74:34));star(W*(up?.86:.3),fy+(up?20:46));
+  return true},
+ // Dog: a porch at the garden side. Upright boards in faded blue, bone cut-outs, flagstones with grass between them
+ den(t,W=HW,H=HH,fy=SP.fy,up=UP){const R=gRnd,px=(c,x,y,w=1,h=1)=>{t.fillStyle=c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+  const C=['#c9d3f3','#d3dbf7','#c1ccee','#cdd6f5'];let x0=-6;for(let k=0;x0<W;k++){const w=15+R(k)*7;for(let y=0;y<fy;y++){const o=Math.sin(y*.028+k*2)*1.3,o2=Math.sin(y*.028+(k+1)*2)*1.3,a=Math.round(x0+o),b=Math.round(x0+w+o2);px(C[Math.floor(R(k*3)*4)],a,y,b-a);px('#e6ebfd',a,y,2);px('#a3afd8',b-1,y);px('#b5c0e4',b-2,y)}
+   for(let i=0;i<fy/26;i++)px('#b3bee2',x0+5+R(k*9+i)*(w-9),R(k*5+i*3)*fy,1,6+R(i+k)*12);px('#8b97c4',x0+w*.45,fy-19,2,2);px('#8b97c4',x0+w*.45,up?52:14,2,2);x0+=w}
+  // rail with bones
+  const top=up?30:0;for(let x=0;x<W;x++){const o=Math.round(Math.sin(x*.05)*1.1),b=up?14:9;px('#4a2b33',x,top+o-1,1,b+2);px('#fff2e0',x,up?top+o:0,1,up?b:b+o);px('#e3cdb8',x,top+o+b-2,1,2);px('rgba(70,70,130,.16)',x,top+o+b+1,1,4)}
+  for(let i=0;i<W/34;i++){const x=i*34+10,y=top+(up?4:2)+Math.round(Math.sin(x*.05)*1.1);['oo...oo','ooooooo','oo...oo'].forEach((r,b)=>[...r].forEach((q,a)=>q==='o'&&px('#b98a72',x+a*1.6,y+b*1.7,2,2)))}
+  // flagstones
+  px('#7fae6d',0,fy,W,H-fy);let y=fy+1,j=0;while(y<H){const h=9+j*3.4;let x=-R(j)*26;for(let i=0;x<W;i++){const w=(20+R(i*7+j*3)*20)*(1+j*.16),c=['#d9c6bb','#e4d3c7','#cdb8b0','#dccbb8'][Math.floor(R(i*3+j*11)*4)];for(let v=0;v<h-2;v++){const n=v/(h-3),cut=Math.pow(Math.abs(n*2-1),5)*4+Math.sin(v+i)*.6;px('#a58f8c',x+cut,y+v,w-3-cut*2,1);px(v<h-4?c:'#b9a39e',x+cut+1,y+v,w-5-cut*2,1);if(v===1)px('#f4e8dd',x+cut+2,y+v,w-7-cut*2)}for(let q=0;q<3;q++)px(q%2?'#c2ada6':'#f0e3d8',x+5+R(i*5+q+j)*(w-14),y+3+R(q*7+i)*(h-8),2+q);x+=w}for(let i=0;i<W/13;i++){const X=R(i+j*40)*W;px('#5f9150',X,y+h-4,1,3);px('#9ccb78',X+1,y+h-5,1,4);px('#6da35c',X+2,y+h-3,1,2)}y+=h;j++}
+  for(let x=0;x<W;x++){const h=3+R(x>>1)*3+Math.sin(x*.13)*1.4;px('#5f9150',x,fy-h+1,1,h);px(R(x)>.5?'#8fc270':'#7bb062',x,fy-h,1,3)}
+  for(const m of up?[.33,.62]:[.07,.17,.56]){const x=W*m;px('#5f9150',x,fy-8,1,6);px('#fff',x-1,fy-10,3,3);px('#ffcf5a',x,fy-9)}
+  return true},
+ // Monkey: a hut of woven bamboo under a straw roof, on round logs
+ jungle(t,W=HW,H=HH,fy=SP.fy,up=UP){const R=gRnd,px=(c,x,y,w=1,h=1)=>{t.fillStyle=c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+  for(let y=0;y<fy;y++)for(let x=0;x<W;x++){const X=x+Math.sin(y*.04)*1.6,Y=y+Math.sin(x*.035)*1.8,i=Math.floor(X/12),j=Math.floor(Y/8),u=Math.floor(X-i*12),v=Math.floor(Y-j*8),h=(i+j)&1,e=h?v:u%6,m=h?8:6;px(e===0?'#f9dfa6':e===m-1?'#cf9f62':(h?u===0||u===11:v===0||v===7)?'#d9ad70':['#f0cb8b','#ecc381','#f3d296'][Math.floor(R(i*5+j*17)*3)],x,y)}
+  const pole=(x,w)=>{for(let y=0;y<fy;y++){const X=x+Math.sin(y*.03+x)*1.4,k=(y+x*3|0)%34;px('#4a2b33',X-1,y,w+2);px('#a9b65c',X,y,w);px('#d3da8a',X+1,y,2);px('#7f8f45',X+w-2,y,2);if(k<2)px(k?'#6d7a3c':'#e6eaa8',X-1,y,w+2)}for(const y of[up?56:18,fy-34])for(let i=0;i<6;i++)px(i%2?'#b98a58':'#8f6540',x-2,y+i,w+4)};
+  for(const m of up?[.0,.425,.965]:[.03,.27,.965])pole(W*m,7);
+  // straw fringe
+  const rb=up?26:0;px('#d6a552',0,0,W,rb+4);for(let x=0;x<W;x++){const n=(up?20:13)+R(x>>1)*7+Math.sin(x*.12)*3;for(let y=0;y<rb+n;y++)if(y<rb+n-R(x)*5)px(['#e7bd68','#d6a552','#f3d283','#c08c42'][(R(x*3)*4+((y+x)>>4))%4|0],x,y);px('#8f6433',x,rb+n-1,1,2);px('rgba(110,60,30,.18)',x,rb+n+1,1,4)}
+  // logs
+  px('#7a8a4a',0,fy,W,H-fy);let y=fy,j=0;while(y<H){const h=9+j*2.6;for(let v=0;v<h;v++)for(let x=0;x<W;x++){const o=Math.round(Math.sin(x*.03+j*2)*1.2),n=v/h;px(n<.1?'#6d7f45':n<.28?'#c6cf8a':n<.62?'#a5b066':n<.86?'#8b9852':'#6d7f45',x,y+v+o)}for(let i=0;i<W/40;i++){const x=R(i+j*13)*W;px('#7f8c4b',x,y+h*.45+Math.sin(x*.03+j*2)*1.2,8+R(i)*14,1);if(i%3===0){px('#6d7f45',x+4,y+h*.35,4,3);px('#c6cf8a',x+5,y+h*.35+1,2,1)}}y+=h;j++}
+  for(let x=0;x<W;x++)px('#4a2b33',x,fy-1);
+  const big=(x,y,s)=>{for(const o of[1,0])for(let k=-o;k<20+o;k++){const w=Math.max(0,Math.sin((k+1)/21*Math.PI)*9),Y=y+k*.5-w/2;px(o?'#35693f':k%5===3?'#4f8a4c':'#6fb15c',x+s*k,Y-o,1,w+o*2);if(!o)px('#a5d67f',x+s*k,y+k*.5,1,1)}};
+  for(const[a,b,s]of up?[[0,.24,1],[1,.36,-1],[0,.5,1]]:[[0,.3,1],[.0,.62,1],[.34,.86,-1]])big(W*a,fy*b,s);
+  return true},
+ // Hamster: everything found. Paper, stamps, cardboard and cloth taped to the wall, a floor of ice cream sticks
+ pantry(t,W=HW,H=HH,fy=SP.fy,up=UP){const R=gRnd,px=(c,x,y,w=1,h=1)=>{t.fillStyle=c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+  px('#e2b98c',0,0,W,fy);for(let x=0;x<W;x+=4)px('#d6a978',x,0,2,fy);
+  const kinds=[(x,y)=>y%7===5?'#c5d6ea':x===7?'#f3b3b3':'#fffaf0',(x,y)=>(x>>2)%2&&(y>>2)%2?'#f28f9a':(x>>2)%2||(y>>2)%2?'#fac5c6':'#fff0ea',(x,y)=>(x%9-4)**2+(y%9-4)**2<4?'#fff':'#ffcad2',(x,y)=>y%5===1&&x>3&&(x*7+y*3)%11<8?'#c2b9ae':'#f3ead9',(x,y)=>x%6===0||y%6===0?'#b5ddc4':'#e6f6e6',(x,y)=>(x+y)%10<4?'#ffe3a0':'#fff3cf',(x,y)=>y%8<4?'#e9c79c':'#dfb887'];
+  const patch=(x,y,w,h,k,i)=>{const s=(R(i)-.5)*.16;for(let v=0;v<h;v++){const e=R(i*9+(v>>1))*2,o=s*(v-h/2);px('rgba(90,45,40,.22)',x+o+1,y+v+2,w,1);for(let u=0;u<w;u++)if(u>=e*.7&&u<w-R(i*5+(v>>1))*1.6)px(kinds[k](u,v),x+o+u,y+v+Math.round(s*(u-w/2)))}
+   const tc=['rgba(255,236,170,.85)','rgba(170,220,235,.85)','rgba(255,190,190,.85)'][i%3];for(const[a,b]of[[0,0],[w-1,h-3]]){for(let q=0;q<4;q++)px(tc,x+a-5+q+s*(b-h/2),y+b+q-1,10,1)}};
+  let n=0;const cw=up?34:40,rh=up?36:30;for(let j=0;j*rh<fy;j++)for(let i=-1;i*cw<W;i++,n++)patch(i*cw+(j%2)*17+R(n)*8,j*rh-5+R(n+50)*7,cw-1+R(n+9)*9,rh+R(n+19)*7,(i*3+j*5+70)%7,n);
+  // a running stitch and buttons along the bottom, then a ruler for a skirting board
+  for(let x=0;x<W;x++){const o=Math.round(Math.sin(x*.04)*.9);px('#f5cf6c',x,fy-9+o,1,8-o);px('#ffe49a',x,fy-9+o);px('#c4953f',x,fy-2);px('#8a5a42',x,fy-1);if(x%5===0)px('#8a5a42',x,fy-9+o,1,x%25?2:4)}
+  // sticks with round ends
+  px('#b98a5c',0,fy,W,H-fy);let y=fy,j=0;while(y<H){const h=6+j*1.7,L=62+j*7;for(let i=-1;i*L<W+L;i++){const x=i*L+R(j*3)*L-L*.5,c=['#f3d6a3','#ecca92','#f7dfb3','#e7c188'][Math.floor(R(i*7+j*5)*4)];for(let v=0;v<h-1;v++){const q=(v-(h-2)/2)/(h/2),r=(1-Math.sqrt(Math.max(0,1-q*q)))*h*.6;px(v>h-3?'#cf9f66':v===0?'#fff0cd':c,x+r+1,y+v,L-2-2*r,1)}px('#dcb47c',x+10+R(i+j)*20,y+h*.45,12,1);if(R(i*11+j)>.72)px(['#f28f9a','#8fc7dc','#a7d18a'][Math.abs(i+j)%3],x+L-16,y+1,8,h-3)}y+=h;j++}
+  return true}};
+// Painted once per room and size, then kept: the last three big ones, and all the small ones for the cut-open cat house
+const shellKept=new Map(),shellPic=(rm,w,h,fy,up)=>{const k=[rm,w,h,up].join();let c=shellKept.get(k);if(c){shellKept.delete(k);shellKept.set(k,c);return c}c=document.createElement('canvas');c.width=w;c.height=h;SHELL[rm](c.getContext('2d'),w,h,fy,up);shellKept.set(k,c);const big=[...shellKept.keys()].filter(q=>shellKept.get(q).width!==128);if(big.length>3)shellKept.delete(big[0]);return c};
 function hdRoom(){looseTick();const d=new Date(),h=d.getHours(),mi=d.getMinutes(),dt=daysTogether(),rm=A().room||kit().room||S.room||cfg.room,key=['hd',rm,h,mi,HW,HH,dt&&dt.n,skyKey(),kit().pre,guestIn()?1:0].join(),fy=SP.fy,[wx,wy]=SP.win,[cx,cy]=SP.clk,ms=A().mess,M=k=>ms.includes(k);
  if(key!==bgKey){bgKey=key;bg.width=HW;bg.height=HH;const t=bg.getContext('2d'),[a,b,f,f2,ac,li]=rm==='peach'||!ROOMS[rm]?['#ffdcc2','#ffd2b4','#d58e66','#b8704f',ROOMS.peach[4],'#fff3e2']:ROOMS[rm],pw=hdMix(b,f,.22);
-  rect(a,0,0,HW,HH,t);for(let x=0;x<HW;x+=24)rect(b,x,0,12,fy,t);
+  if(!WID&&SHELL[rm])t.drawImage(shellPic(rm,HW,HH,fy,UP),0,0);else{rect(a,0,0,HW,HH,t);for(let x=0;x<HW;x+=24)rect(b,x,0,12,fy,t);
   for(let j=0;8+j*26<fy-16;j++)for(let x=6+j%2*24;x<HW;x+=48)(rm==='bamboo'?['...p...','p..p..p','.p.p.p.','..ppp..','.ppppp.','p..p..p']:['..p.p..','p.p.p.p','p.....p','..ppp..','.ppppp.','.pp.pp.']).forEach((r,y)=>[...r].forEach((q,i)=>q==='p'&&rect(pw,x+i,8+j*26+y,1,1,t)));
   rect(li,0,fy-10,HW,2,t);rect(hdMix(li,a,.4),0,fy-8,HW,7,t);rect(f2,0,fy-1,HW,1,t);rect(f,0,fy,HW,HH,t);
-  for(let y=fy,j=0;y<HH;j++){const q=7+j*2;rect(hdMix(f,'#ffffff',.14),0,y,HW,1,t);rect(f2,0,y+q-1,HW,1,t);for(let x=j*37%61;x<HW;x+=61){rect(f2,x,y,1,q,t);rect(hdMix(f,f2,.45),x+14,y+(q>>1),11,1,t)}y+=q}
+  for(let y=fy,j=0;y<HH;j++){const q=7+j*2;rect(hdMix(f,'#ffffff',.14),0,y,HW,1,t);rect(f2,0,y+q-1,HW,1,t);for(let x=j*37%61;x<HW;x+=61){rect(f2,x,y,1,q,t);rect(hdMix(f,f2,.45),x+14,y+(q>>1),11,1,t)}y+=q}}
   t.fillStyle='rgba(80,34,40,.16)';t.fillRect(0,fy,HW,2);t.fillStyle='rgba(80,34,40,.08)';t.fillRect(0,fy+2,HW,3);beam=sunBeam(t,f);garlandDraw(t);
   t.save();{const q=kit().glass||[37,34,30];t.beginPath();t.arc(wx+q[0],wy+q[1],q[2],0,7);t.clip()}const sx=wx+16,sy=wy+13,gx=guestIn()?UP?20:4:0,gy=gx&&!UP?14:0,n=h<6||h>=21,dusk=h>=18&&h<21||h>=6&&h<8;(skyCols(n)||(n?['#232a5c','#2c3569','#3d4884']:dusk?['#8f7fd0','#f09aa8','#ffcf9a']:['#7cc7f0','#a5dcf7','#d6f1fb'])).forEach((c,i)=>rect(c,sx,sy+i*14,42,14,t));
   if(n){for(const[x,y]of[[4,6],[13,14],[27,18],[36,29],[7,27],[19,4]])rect('#fff3c4',sx+x,sy+y,1,1,t);t.drawImage(hdImg('moon').c,sx-gx+24,sy+2+gy)}
@@ -970,9 +1078,9 @@ window.petFile=()=>{if(away||WID||!N||!N.fileNews)return false;let q=0;try{q=JSO
  else if(q.k==='none')no('No file window','This phone has no app to pick files with.');
  else if(q.k==='opened'){const r=readCopy(q.text);if(r.e)no(r.e,'Nothing has changed');else askMove(r)}
  else safePage();return true};
-function moreSettings(row,m){safeRow(row);hiRow(row);row('Sound',hushed&&!S.mute?'Your phone is on silent, so the pets are too':'The back only makes sound when you touch it',S.mute?'Off':'On',()=>{S.mute=S.mute?0:1;save();if(!S.mute){poke();if(A().born)cry(A(),'hi',1,9,.1)}settings()},!S.mute);const w=S.wx;row('Weather',S.city?S.city.n+(w?', '+Math.round(w.c)+'°':''):'Pick a city and the pets feel its weather',S.city?'Change':'Pick',cityPage);
+function moreSettings(row,m){safeRow(row);hiRow(row);row('Sound',hushed&&!S.mute?'Your phone is on silent, so the pets are too':'The back only makes sound when you touch it',S.mute?'Off':'On',()=>{S.mute=S.mute?0:1;save();if(!S.mute){poke();if(A().born)cry(A(),'hi',1,9,.1)}settings()},!S.mute);row('Music','Soft songs on the big screen',S.still?'Off':'On',()=>{S.still=S.still?0:1;save();poke();settings()},!S.still);const w=S.wx;row('Weather',S.city?S.city.n+(w?', '+Math.round(w.c)+'°':''):'Pick a city and the pets feel its weather',S.city?'Change':'Pick',cityPage);
  if(S.city)row('Forget my city','The window follows the season again','Forget',()=>{S.city=S.wx=null;bgKey='';save();settings()});
- if(A().born)row('Name','This is '+A().name,'Change',()=>{const i=el('input');i.value=A().name;i.maxLength=12;const h=el('div','tabs'),ok=()=>{rename(A(),i.value);settings()};h.append(el('h2','','Name'),btn('Ok',ok));m.className='set name';m.textContent='';m.append(h,i);i.onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>i.focus(),50)});
+ if(A().born)row('Name','This is '+A().name,'Change',()=>{const i=el('input');i.value=A().name;i.maxLength=12;const h=el('div','tabs'),ok=()=>{rename(A(),i.value);settings()};h.append(el('h2','','Name'),btn('Ok',ok));m.className='set name';m.textContent='';m.append(h,i);i.onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>i.focus(),50)});row('Credits','Who made the instruments','Read',creditsPage);
  m.append(el('p','by','Weather data by Open-Meteo.com'))}
 // What the weather asks for: something warm, or something cold to play with
 const WISHES={warm:'Something warm?',ice:'So hot...'};
@@ -1085,7 +1193,7 @@ function houseDraw(){const w=sky(),n=S.pets.length,x0=HW-136>>1,y0=hs.top-hs.scr
  hdPut(g,'hs_fence',x0+1,gy+16);if(!w.snow)[['red',8,40],['yellow',24,48],['blue',44,42],['white',56,52],['red',122,20],['yellow',112,54]].forEach(([k,x,y])=>hdPut(g,'gs_f_'+k,x0+x,gy+y));hdPut(g,'ball',x0+92,gy+38);
  if(S.place==='garden'&&hs.pg==='garden')S.pets.filter(p=>p.born).slice(0,2).forEach((p,i)=>hdPet(g,x0+66+i*42,gy+58,{sp:p.sp,coat:p.coat,size:p.stage,form:p.form,hat:hatOf(p),pose:p.asleep?'sleep':'sit',face:p.asleep?'blink':'happy',flip:i?-1:1,fr:fr+i*9}));
  if(w.rain||w.snow)for(let i=0;i<30;i++){const x=(i*37)%HW,y=(i*53+fr*(w.snow?1:6))%HH,out=x<x0+4||x>x0+132||y<y0-50||y>gy+8;if(out){g.fillStyle=w.snow?'#fff':'rgba(215,238,255,.7)';g.fillRect(x,Math.round(y),w.snow?2:1,w.snow?2:5)}}}
-function floor(p,i,x,y){const rm=p.room||kitOf(p.sp).room||S.room||cfg.room,[a,b,f,f2,ac,li]=rm==='peach'||!ROOMS[rm]?['#ffdcc2','#ffd2b4','#d58e66','#b8704f','#ff8c7a','#fff3e2']:ROOMS[rm],h=FL-5,away2=S.place==='garden'&&p.born&&hs.pg==='garden';rect('#4a2b33',x-2,y-1,132,h+2);rect(a,x,y,128,h);for(let j=0;j<128;j+=24)rect(b,x+j,y,12,h);rect(li,x,y+h-15,128,3);rect(f,x,y+h-12,128,12);rect(f2,x,y+h-13,128,1);rect(f2,x,y+h-6,128,1);
+function floor(p,i,x,y){const rm=p.room||kitOf(p.sp).room||S.room||cfg.room,[a,b,f,f2,ac,li]=rm==='peach'||!ROOMS[rm]?['#ffdcc2','#ffd2b4','#d58e66','#b8704f','#ff8c7a','#fff3e2']:ROOMS[rm],h=FL-5,away2=S.place==='garden'&&p.born&&hs.pg==='garden';rect('#4a2b33',x-2,y-1,132,h+2);rect(a,x,y,128,h);for(let j=0;j<128;j+=24)rect(b,x+j,y,12,h);rect(li,x,y+h-15,128,3);rect(f,x,y+h-12,128,12);rect(f2,x,y+h-13,128,1);rect(f2,x,y+h-6,128,1);if(SHELL[rm])g.drawImage(shellPic(rm,128,h,h-12,false),x,y);
  g.save();g.beginPath();g.rect(x,y,128,h);g.clip();if(!p.born){hdPut(g,'hs_nest',x+47,y+h-20);hdEggAt(g,p.sp,p.warm>65?2:0,x+44+(fr%90<8?fr%4<2?1:-1:0),y+h-59);hdPut(g,'hs_nest',x+47,y+h-19)}
  else{const mine=n=>HDS[kitOf(p.sp).pre+n]?kitOf(p.sp).pre+n:n;hdPut(g,mine('pole'),x+4,y+h-56,rm);hdPut(g,mine('shelf'),x+94,y+6,rm);hdPut(g,mine('bowl'),x+92,y+h-19);if(!away2)hdPet(g,x+64,y+h-4,{sp:p.sp,coat:p.coat,size:p.stage,form:p.form,hat:hatOf(p),dirty:p.clean<45,pose:p.asleep?'sleep':p.cross>0?'hmph':'sit',face:p.asleep?'blink':needy(p)?'sad':(fr+i*40)%90<3?'blink':(fr+i*60)%260<40?'happy':'idle',flip:-1,fr:fr+i*13})
   if(p.asleep){rect('rgba(20,16,60,.35)',x,y,128,h);const q=(fr+i*20)%60;if(q<44){const X=x+38,Y=y+22-(q>>3);rect('#fff',X,Y,5,1);rect('#fff',X+2,Y+1,2,1);rect('#fff',X+1,Y+2,2,1);rect('#fff',X,Y+3,5,1)}}else if(needy(p)&&fr%50<34){const k=NEEDS.find(n=>p[n]<30);rect('#4a2b33',x+90,y+4,22,22);rect('#fff',x+91,y+5,20,20);hdPut(g,{food:cfg.fav,joy:'star',clean:'bubble',energy:'moon'}[k],x+92,y+6)}}
@@ -2117,5 +2225,35 @@ function greet(k){const v=S.vis,q=GUESTS[k],b=S.guests[k]=S.guests[k]||{n:0,t:no
  else{earn(c);say(pick(q.say),2600);if(b.n>FRIEND)say('Bye, '+q.name+'!',1500)}save()}
 function guestCards(){const G0=S.guests||{};return Object.keys(GUESTS).map(k=>{const q=GUESTS[k],b=G0[k];return{c:guestCv(k,0,!b),t:!b?'???':b.n>=FRIEND?q.name:q.n,on:b&&b.n>=BEST,f:()=>!b?q.hint:b.n>=FRIEND?q.name+' came '+b.n+' times. Loves '+q.fav:q.n+': '+b.n+' of '+FRIEND+' visits to be friends'}})}
 const guestHint=()=>S.vis&&!guestIn()?visWhen():Object.keys(S.guests||{}).length+' of '+Object.keys(GUESTS).length+' guests met';
+// <music>
+// ---- the songs: two for the day, two for the evening, two for the garden, taking turns. SONGBOOK (in cat.js) holds them: [seconds, sound file as text]
+// One song plays twice round, fades, leaves some quiet, and then the other of the pair begins. Only on the big front screen: the back is touched too briefly for a song.
+const BAND={day:['day1','day2'],eve:['eve1','eve2'],gar:['gar1','gar2']},MUSIC=.26;
+let song=null,restTill=0,bandAt='',bandNew='',bandSince=0,bandTurn={day:Math.random()*2|0,eve:Math.random()*2|0,gar:Math.random()*2|0},bandBusy=false,bandBad=0;
+const bandPlace=()=>{if(inYard()&&mode!=='house')return'gar';const h=new Date().getHours();return h<6||h>=18||A().born&&A().asleep?'eve':'day'};
+function bandEnd(s,secs){if(!s||s.over)return;s.over=true;const t=ac.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setTargetAtTime(0,t,secs/4);s.s.stop(t+secs*1.6);s.s.onended=()=>{s.s.disconnect();s.g.disconnect();s.s.buffer=null};if(song===s)song=null}
+// Opened at 32 kHz and one at a time, to keep it light: about 12 MB while it plays
+async function bandPlay(k){bandBusy=true;const id=BAND[k][bandTurn[k]%2];try{const t=atob(SONGBOOK[id][1]),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);
+  const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,b=await new C(2,1,32000).decodeAudioData(u.buffer);if(bandAt!==k||S.still||S.mute||!ac)return;
+  bandTurn[k]++;const s=ac.createBufferSource(),g=ac.createGain(),L=SONGBOOK[id][0];s.buffer=b;s.loop=true;s.loopStart=.2;s.loopEnd=.2+L;g.gain.value=0;s.connect(g);g.connect(acOut);s.start(0,.2);song={id,k,s,g,v:0,end:ac.currentTime+2*L-3};if(earLog)earLog.push('song '+id)}
+ catch(e){bandBad++;restTill=Infinity;if(earLog)console.error(id,e)}finally{bandBusy=false}}
+function band(){if(WID||TRY||typeof SONGBOOK==='undefined'||!ac||bandBad)return;if(ac.state!=='running'){if(song&&(S.still||S.mute)){const q=song;song=null;q.g.disconnect();q.s.stop()}return}const on=UP&&loud()&&!S.still,t=now(),c=ac.currentTime;
+ if(S.still||S.mute||!UP){bandEnd(song,.6);return}
+ // a new place counts once you have been there for a moment, so that swiping past a room changes nothing
+ const p=bandPlace();if(p!==bandNew){bandNew=p;bandSince=t}if(p!==bandAt&&t-bandSince>1200){bandAt=p;bandEnd(song,1.6);restTill=c+1.2}
+ if(!song){if(on&&bandAt&&!bandBusy&&c>=restTill)bandPlay(bandAt);return}
+ if(c>=song.end){bandEnd(song,4);restTill=c+rnd(14,28);return}
+ // softer while a pet speaks or purrs, and while it sleeps; quiet when nobody has touched the screen for a minute
+ const talk=t<cryAt+450||loopsOn.cat_purr&&loopsOn.cat_purr.v||loopsOn.panda_purr&&loopsOn.panda_purr.v,v=!on?0:MUSIC*(talk?.55:1)*(A().asleep&&!inYard()?.6:1);
+ if(v!==song.v){song.g.gain.setTargetAtTime(v,c,v<song.v?(on?.08:.5):.6);song.v=v}}
+function creditsPage(){mode='menu';const m=$('menu');m.hidden=false;m.className='set name';m.textContent='';const h=el('div','tabs');h.append(el('h2','','Credits'),btn('X',()=>settings(),'Back'));m.append(h);
+ for(const t of CREDITS){const p=el('p','by',t);p.style.textAlign='left';m.append(p)}m.scrollTop=0}
+const CREDITS=['The songs were written for this game.','Their instruments come from the MuseScore_General soundfont, used under the MIT License:',
+'MuseScore_General, copyright 2018-2021 S. Christian Collins. Fluid (R3) Mono copyright 2014-2017 Michael Cowgill. Fluid (R3) GM copyright 2000-2002, 2008 Frank Wen. Temple Blocks copyright 2002 Ethan Winer. Drumline Cymbals copyright 2016 Michael Schorsch.',
+'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:',
+'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.',
+'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.'];
+if(earLog)window.petBand={get song(){return song},get ac(){return ac},get at(){return bandAt},get bad(){return bandBad},get rest(){return restTill},set rest(v){restTill=v},set poked(v){poked=v},now,poke,loud,S};
+// </music>
 layout();tl=now();if(WID){home();running=false}else if(mine()){home();hello();loop();if(!petFile()&&!A().born)say('Rub the egg to warm it',5000)}else{away=true;leaveRoom()}if(TRY&&parent!==window)parent.postMessage('ready','*');
 }
