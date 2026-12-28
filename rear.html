@@ -61,6 +61,12 @@ body:not(.up) #menu .tabs canvas{max-width:calc(var(--u)*9);height:auto!importan
 button.mg b{display:grid;line-height:1.05}button.mg small{font-size:calc(var(--u)*5);color:#a8586c}
 #note.mg .lv{margin:0;color:#a8586c;font-size:calc(var(--u)*5.6)}#note.mg canvas.paws{width:calc(var(--u)*51);height:calc(var(--u)*18);align-self:center;margin:calc(var(--u)*2) 0;image-rendering:pixelated;flex:none}
 [hidden]{display:none!important}
+/* speech: a bubble with a tail above the pet, or a dark label for the game's own news */
+#say span,.up #say span{box-shadow:none;background:none;border-radius:0;position:relative;isolation:isolate;padding:calc(var(--f)*4) calc(var(--f)*7) calc(var(--f)*5)}
+#say span::before,.up #say span::before{content:'';position:absolute;inset:0;border:calc(var(--f)*5) solid transparent;border-image:var(--panel) 5 5 7 fill/calc(var(--f)*5) calc(var(--f)*5) calc(var(--f)*7);image-rendering:pixelated;z-index:-1}
+#say.pet span::after{content:'';position:absolute;left:var(--tx);bottom:calc(var(--f)*-5);width:calc(var(--f)*9);height:calc(var(--f)*8);background:var(--tail) 0 0/100% 100%;image-rendering:pixelated}
+#say.news span,.up #say.news span{color:#fff6e6;padding:calc(var(--f)*4) calc(var(--f)*7)}#say.news span::before,.up #say.news span::before{border-image:var(--news) 5 fill/calc(var(--f)*5)}
+#say.news{font-size:calc(var(--f)*9)}.up #say.news{bottom:auto;top:calc(var(--f)*48)}body:not(.up) #say.pet{font-size:calc(var(--f)*10)}
 /* back screen: the bubble leaves the clock free */
 body:not(.up) #say{left:calc((var(--l) + 41)*var(--u))}
 /* and its buttons get the same stepped corners as the front */
