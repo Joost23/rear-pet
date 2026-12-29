@@ -1,9 +1,9 @@
 // Shared art: everything is drawn from code onto a small pixel grid, then scaled up.
-const SPECIES={midnight:'Black cat',cat:'Cat',bunny:'Bunny',dog:'Dog',bear:'Bear',frog:'Frog',axolotl:'Axolotl',penguin:'Penguin',fox:'Fox',hamster:'Hamster',dragon:'Dragon',redpanda:'Red panda'};
-const STARTERS=Object.keys(SPECIES).filter(k=>k!=='dragon'&&k!=='redpanda');
+const SPECIES={midnight:'Black cat',cat:'Cat',bunny:'Bunny',dog:'Dog',bear:'Bear',frog:'Frog',axolotl:'Axolotl',penguin:'Penguin',fox:'Fox',hamster:'Hamster',dragon:'Dragon',redpanda:'Red panda',koala:'Koala',axo:'Dark axolotl',pup:'Puppy',monkey:'Monkey',hammy:'Tiny hamster'};
+const STARTERS=Object.keys(SPECIES).filter(k=>!['dragon','redpanda','koala','axo','pup','monkey','hammy'].includes(k));
 // Goals hand out the other eggs, in this order. The dragon is secret: only a gift from the sender page unlocks it.
 const GOALS=[{k:'streakBest',n:3,t:'Visit 3 days in a row'},{k:'caught',n:60,t:'Catch 60 hearts'},{k:'baths',n:6,t:'Give 6 baths'},{k:'grown',n:1,t:'Raise a pet to grown-up'},{k:'read',n:8,t:'Read 8 letters'},{k:'peek',n:12,t:'Guess right 12 times in Which way'},{k:'wish',n:15,t:'Grant 15 wishes'},{k:'spark',n:1,t:'Raise a Sparkle grown-up'},{k:'grown',n:3,t:'Raise 3 grown-ups'}];
-const eggGoal=(sp,starter)=>sp==='dragon'||sp==='redpanda'?null:GOALS[STARTERS.filter(k=>k!==starter).indexOf(sp)];
+const eggGoal=(sp,starter)=>['dragon','redpanda','koala','axo','pup','monkey','hammy'].includes(sp)?null:GOALS[STARTERS.filter(k=>k!==starter).indexOf(sp)];
 const FORMS={sparkle:'Sparkle',sunny:'Sunny',rascal:'Rascal'};
 const NAMES=['Pip','Noodle','Biscuit','Bean','Olive','Pepper','Waffle','Tofu','Poppy','Fudge','Kiwi','Miso','Pudding','Clover','Nori','Peanut','Ziggy','Mango','Dumpling','Button'];
 const PRICE={bow:15,flower:15,beanie:30,party:30,scarf:40,crown:80,halo:100,room:60,berry:90,frog:90,bee:110,shark:140};
